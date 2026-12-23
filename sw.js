@@ -1,5 +1,5 @@
 /* Offline cache for the DOA site. Bump VERSION after every change so phones pick up the new files. */
-const VERSION = 'doa-site-v36';
+const VERSION = 'doa-site-v39';
 const FILES = ['./','index.html','manifest.webmanifest','css/site.css','js/data.js','js/i18n.js','js/i18n2.js','js/core.js','js/learn.js','js/pages-main.js','js/pages-more.js','js/pages-account.js','js/checkout.js','js/assistant.js','img/posters/p-level2.jpg','img/posters/p-teacher.jpg','img/posters/p-admission.jpg','img/posters/p-group.jpg',
   'img/mark.png','img/mark-white.png','img/wordmark.png','img/icon-192.png','img/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

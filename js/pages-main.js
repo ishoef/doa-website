@@ -92,7 +92,10 @@ P.home = () => {
     <div><h2>${t('inst_title')}</h2><p class="lead" style="margin-block:14px 24px">${t('inst_lead')}</p>
       <button class="btn" type="button" data-install>${I.down.replace('<svg','<svg style="width:20px;height:20px"')}${t('inst_btn')}</button>
       <p class="small muted" style="margin-block-start:12px">${t('inst_ios')}</p></div>
-    <div class="phone" aria-hidden="true"><div class="scr"><img src="img/mark-white.png" alt=""><span>Ad-Dirasah</span></div><div class="dock"><i></i><i></i><i></i><i></i></div></div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone"><div class="scr"><img src="img/mark-white.png" alt=""><span>Ad-Dirasah</span></div><div class="dock"><i></i><i></i><i></i><i></i></div></div>
+      ${appScreen()}
+    </div>
   </div></section>`,
   on(m){ m.querySelectorAll('[data-preset]').forEach(a=>a.addEventListener('click',()=>{ preset = a.dataset.preset==='rec'?{f:'rec'}:{}; }));
     const sl=m.querySelector('#hslides'), dots=[...m.querySelectorAll('[data-hs]')]; let cur=0, timer;
@@ -102,6 +105,24 @@ P.home = () => {
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) timer=setInterval(()=>{ if(!document.body.contains(sl)) return clearInterval(timer); show(cur+1); },4500);
   } };
 };
+
+/* the second phone on the home page: a picture of the app's own home screen, built from the sample student */
+function appScreen(){
+  const S = D.STUDENT, L = a => esc(tx(a)), first = tx(S.name).split(' ')[0];
+  const en = S.enrolled.map(e=>({...e, c:A.course(e.c)})).filter(e=>e.c);
+  const nx = en[0];
+  const ico = k => I[k].replace('<svg','<svg aria-hidden="true"');
+  return `<div class="phone app"><div class="ascr">
+    <div class="abar"><span dir="ltr">9:41</span><span class="asig"><i></i><i></i><i></i></span></div>
+    <div class="atop"><div><small>${L(['আসসালামু আলাইকুম','السلام عليكم','Assalamu alaikum'])}</small><b>${esc(first)}</b></div><span class="aava">${esc(S.ini)}</span></div>
+    <div class="astreak"><span>${L(['টানা','متتالية','Streak'])}</span><b>${num(S.streak)} ${L(['দিন','يومًا','days'])}</b><span>${num(S.hours)} ${L(['ঘণ্টা','ساعة','hrs'])}</span></div>
+    ${nx?`<div class="anext"><small>${L(['পরের লাইভ ক্লাস','الدرس المباشر القادم','Next live class'])}</small><b>${esc(tx(nx.c.t))}</b><span>${nx.next?esc(new Intl.DateTimeFormat(A.LOCALE(),{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,11,24))))+' · ':''}${t('night_time')}</span><em>${L(['যোগ দিন','انضم','Join'])}</em></div>`:''}
+    <div class="alist"><small>${L(['আমার কোর্স','دوراتي','My courses'])}</small>
+      ${en.slice(0,3).map(e=>`<div class="arow"><img src="img/thumbs/${e.c.id}-${A.lang()}.jpg" alt=""><div><b>${esc(tx(e.c.t))}</b><i style="--p:${e.p}%"></i></div><span>${num(e.p)}%</span></div>`).join('')}
+    </div>
+    <div class="atabs"><span class="on">${ico('home')}</span><span>${ico('book')}</span><span>${ico('live')}</span><span>${ico('user')}</span></div>
+  </div></div>`;
+}
 
 /* ---- Teachers ---- */
 function teacherCard(x){

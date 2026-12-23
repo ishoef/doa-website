@@ -148,6 +148,10 @@ const COURSES = [
     t:['উসূলুল ফিকহের পরিচিতি','مدخل إلى أصول الفقه','Introduction to usul al-fiqh'],
     s:['বিধান কীভাবে বের হয়: কুরআন, সুন্নাহ, ইজমা আর কিয়াস।','كيف تُستنبط الأحكام: الكتاب والسنة والإجماع والقياس.','How rulings are derived: Qur\'an, Sunnah, consensus and analogy.'],
     u:[['হুকুমের প্রকার','أقسام الحكم','Types of ruling'],['দলীলের উৎস','مصادر الأدلة','Sources of evidence'],['আম ও খাস','العام والخاص','General and specific'],['কিয়াস','القياس','Analogy']]},
+  { id:'ulum-al-hadith', p:'islamic', f:'rec', m:4, lv:1, w:'علوم الحديث', tch:'t5', bdt:3000, usd:30, les:32, noimg:true, /* extra course, not in the program's core; price, length and lessons are placeholders */
+    t:['উলূমুল হাদীস','علوم الحديث','Ulum al-Hadith'],
+    s:['হাদীস সংরক্ষণের ইতিহাস, সনদ যাচাই, রাবীদের পরিচয় আর হাদীসের প্রকারভেদ, নিজের সময়ে।','تاريخ تدوين الحديث ونقد الإسناد ومعرفة الرواة وأقسام الحديث، بوقتك.','How hadith were preserved, checking chains, knowing the narrators and the kinds of hadith, at your own pace.'],
+    u:[['হাদীস সংকলনের ইতিহাস','تاريخ تدوين الحديث','How hadith were compiled'],['সনদ ও তার যাচাই','الإسناد ونقده','The chain and how it is checked'],['জারহ ও তা\'দীল','الجرح والتعديل','Grading the narrators'],['হাদীসের প্রকারভেদ','أقسام الحديث','The kinds of hadith'],['হাদীসের প্রধান কিতাব','أمهات كتب الحديث','The main hadith collections']]},
 
   { id:'faith-modern-world', p:'youth', f:'live', m:4, lv:0, w:'الثبات', tch:'t6', bdt:2500, usd:25, les:24,
     sched:{d:[5],h:21,mi:0},

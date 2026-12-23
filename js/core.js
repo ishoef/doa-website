@@ -111,7 +111,7 @@ const ILL = {
 };
 const CILL = {'arabic-level-1':'pen','arabic-level-2':'book','arabic-level-3':'scroll','arabic-level-4':'quill','nahw-intensive':'scroll','sarf-made-clear':'pen','spoken-arabic':'chat',
   'tajwid-recitation':'mic','tafsir-juz-amma':'mushaf','ulum-al-tafsir':'lamp','hifz-circle':'moon','quranic-arabic':'mushaf','aqidah-foundations':'lamp','tafsir-selected':'mushaf','fiqh-of-worship':'scale',
-  'hadith-studies':'scroll','sirah-nabawiyyah':'compass','usul-al-fiqh':'scale','faith-modern-world':'heart','marriage-and-family':'rings','digital-life':'phone','identity-and-purpose':'user'};
+  'hadith-studies':'scroll','ulum-al-hadith':'scroll','sirah-nabawiyyah':'compass','usul-al-fiqh':'scale','faith-modern-world':'heart','marriage-and-family':'rings','digital-life':'phone','identity-and-purpose':'user'};
 const ill = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ILL[k]||ILL.book}</svg>`;
 function thumbTitle(c){
   const m = c.id.match(/^arabic-level-(\d)$/);
@@ -120,7 +120,7 @@ function thumbTitle(c){
 }
 function thumb(c, extra=''){
   const p = prog(c.p), tt = thumbTitle(c);
-  if(c.id!=='draft') return `<div class="thumb img" style="--pc:${p.pc}"><img src="img/thumbs/${c.id}-${lang}.jpg" alt="${esc(tx(c.t))}" width="960" height="540" loading="lazy">${extra}</div>`;
+  if(c.id!=='draft' && !c.noimg) return `<div class="thumb img" style="--pc:${p.pc}"><img src="img/thumbs/${c.id}-${lang}.jpg" alt="${esc(tx(c.t))}" width="960" height="540" loading="lazy">${extra}</div>`;
   return `<div class="thumb" style="--pc:${p.pc}"><span class="wm" aria-hidden="true">${esc(c.w)}</span><img class="tl" src="img/wordmark.png" alt="" width="69" height="22">
     <div class="fmt">${c.f==='live'?`<span class="pill live">${t('f_live')}</span>`:`<span class="pill">${t('f_rec')}</span>`}</div>
     <div class="pt"><small>${esc(tt.small)}</small><b class="${tt.isBig?'big':''}">${esc(tt.big)}</b></div>
