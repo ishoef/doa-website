@@ -1026,3 +1026,18 @@ section.k{--k-sun:#FFC94A;--k-ink:#153151;--k-coral:#FF7A62;--k-mint:#7EDDB4}
 section.k .k-btn::after{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
 html[dir=rtl] section.k .k-btn::after{transform:scaleX(-1)}
 .k-btn:focus-visible{outline:3px solid #153151;outline-offset:4px}
+
+/* v36: floating Arabic letters around Noor in the Kidsland hero */
+.kstage{position:relative;display:grid;justify-items:center;gap:6px;width:min(100%,420px);justify-self:center;padding-block:10px}
+.kstage .noor{position:relative;z-index:1}
+.kletters{position:absolute;inset:0;z-index:0}
+.kletters .bub{position:absolute;display:grid;place-items:center;width:clamp(56px,8.5vw,80px);aspect-ratio:1;border-radius:50%;border:3px solid var(--k-ink);background:#fff;color:var(--k-ink);font:700 clamp(32px,4.8vw,46px)/1 "Amiri",serif;box-shadow:0 5px 0 var(--k-ink);animation:kfloat 4s ease-in-out infinite}
+.kletters .bub i{font-style:normal;transform:translateY(-6%)}
+.kletters .bub:nth-child(2){animation-delay:-1s;background:var(--k-sun)}
+.kletters .bub:nth-child(3){animation-delay:-2s}
+.kletters .bub:nth-child(4){animation-delay:-3s;background:var(--k-mint)}
+@keyframes kfloat{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.kletters .bub{animation:none}}
+@media (max-width:820px){.kstage{grid-row:1;width:min(100%,340px)}}
+.kstage .noor{width:68%;grid-row:auto}
+@media (max-width:820px){.kstage .noor{width:62%}}

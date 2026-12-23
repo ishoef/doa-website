@@ -57,7 +57,7 @@ P.kidsland = () => ({ kids:true, title:'Kidsland', h:`<div class="k">
   <section class="k-hero"><div class="wrap">
     <div><span class="hello">${t('k_hello')}</span><h1>${t('k_title')}</h1><p class="lead" style="margin-block:16px 26px">${t('k_lead')}</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="k-btn" href="#kgrid">${t('k_start')}</a><a class="k-btn white" href="#kparents">${t('k_parents')}</a></div></div>
-    <div style="display:grid;justify-items:center;gap:6px">${NOOR}<span class="hello" style="margin:0">${t('k_noor')}</span></div>
+    <div class="kstage"><div class="kletters" aria-hidden="true"><span class="bub" style="top:2%;inset-inline-start:2%"><i>ا</i></span><span class="bub" style="top:0;inset-inline-end:6%"><i>ب</i></span><span class="bub" style="top:44%;inset-inline-end:0"><i>ت</i></span><span class="bub" style="top:50%;inset-inline-start:0"><i>ث</i></span></div>${NOOR}<span class="hello" style="margin:0;position:relative;z-index:1">${t('k_noor')}</span></div>
   </div>${HILLS}</section>
   <section class="k-band" id="kgrid"><div class="wrap">
     <h2>${t('k_courses')}</h2>
