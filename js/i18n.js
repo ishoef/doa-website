@@ -185,7 +185,7 @@ window.T = {
   c_wa:['হোয়াটসঅ্যাপ','واتساب','WhatsApp'], c_msg:['বার্তা','الرسالة','Message'], c_send:['বার্তা তৈরি করুন','أعدّ الرسالة','Prepare message'], c_open:['হোয়াটসঅ্যাপে খুলুন','افتح في واتساب','Open in WhatsApp'],
   // footer & misc
   foot_about:['আরবি ভাষা, কুরআন ও ইসলামিক স্টাডিজের অনলাইন একাডেমি। বাংলা, আরবি ও ইংরেজিতে।','أكاديميةٌ إلكترونية للعربية والقرآن والدراسات الإسلامية، بالبنغالية والعربية والإنجليزية.','An online academy for Arabic, the Qur\'an and Islamic studies, in Bangla, Arabic and English.'],
-  learn_h:['শিখুন','تعلّم','Learn'], academy_h:['একাডেমি','الأكاديمية','Academy'], help_h:['সাহায্য','المساعدة','Help'],
+  learn_h:['শিখুন','تعلّم','Learn'], academy_h:['একাডেমি','الأكاديمية','Academy'], help_h:['সহযোগিতা','المساعدة','Help'],
   rights:['© ২০২৬ Ad-Dirasah Online Academy','© ٢٠٢٦ أكاديمية الدراسة أونلاين','© 2026 Ad-Dirasah Online Academy'],
   sample:['শিক্ষক, দাম ও সংখ্যাগুলো নমুনা, আসল তথ্য পরে বসবে।','المعلّمون والأسعار والأرقام تجريبية، وستُستبدل بالبيانات الحقيقية.','Teachers, prices and figures are samples until the real details are added.'],
   back:['ফিরে যান','رجوع','Back'], see_all:['সব দেখুন','عرض الكل','See all'], notfound:['পাতাটি পাওয়া যায়নি','الصفحة غير موجودة','Page not found'],

@@ -120,15 +120,18 @@ P.kid = id => {
 };
 
 /* ---- Book store ---- */
-let bF = 'all';
+let bF = 'all', bC = 'all';
 P.store = () => ({ title:t('store'), h: A.ph(t('store'), t('store_lead2'), 'المكتبة', [[null,t('store')]]) + `
   <section class="band"><div class="wrap">
-    <div class="filters"><div class="seg" role="group">${[['all',t('all')],['print',t('print')],['ebook',t('ebook')]].map(([v,l])=>`<button type="button" data-bf="${v}" aria-pressed="${bF===v}">${l}</button>`).join('')}</div></div>
+    <div class="filters bfilters"><div class="seg" role="group" aria-label="${esc(tx(['বিভাগ','التصنيف','Category']))}">${[['all',t('all'),D.BOOKS.length],...D.BOOK_CATS.map(([k,l])=>[k,tx(l),D.BOOKS.filter(b=>b.cat===k).length])].map(([v,l,n])=>`<button type="button" data-bc="${v}" aria-pressed="${bC===v}">${esc(l)} <span class="cnt">${A.num(n)}</span></button>`).join('')}</div>
+      <div class="seg" role="group">${[['all',t('all')],['print',t('print')],['ebook',t('ebook')]].map(([v,l])=>`<button type="button" data-bf="${v}" aria-pressed="${bF===v}">${l}</button>`).join('')}</div></div>
     <div class="bgrid" id="bl"></div>${A.sampleNote()}</div></section>`,
   on(m){
-    const draw = () => { m.querySelector('#bl').innerHTML = D.BOOKS.filter(b=>bF==='all'||b.fmt==='both'||b.fmt===bF).map(A.bookCard).join('');
-      m.querySelectorAll('[data-bf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bf===bF)); };
-    m.addEventListener('click', e => { const b=e.target.closest('[data-bf]'); if(b){ bF=b.dataset.bf; draw(); } });
+    const draw = () => { const list = D.BOOKS.filter(b=>(bF==='all'||b.fmt==='both'||b.fmt===bF) && (bC==='all'||b.cat===bC));
+      m.querySelector('#bl').innerHTML = list.length ? list.map(A.bookCard).join('') : `<p class="muted">${esc(tx(['এই বিভাগে এই ধরনের বই এখনো নেই।','لا توجد كتب من هذا النوع في هذا التصنيف بعد.','No books of this kind in this category yet.']))}</p>`;
+      m.querySelectorAll('[data-bf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bf===bF));
+      m.querySelectorAll('[data-bc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bc===bC)); };
+    m.addEventListener('click', e => { const b=e.target.closest('[data-bf]'); if(b){ bF=b.dataset.bf; draw(); return; } const c=e.target.closest('[data-bc]'); if(c){ bC=c.dataset.bc; draw(); } });
     draw();
   }});
 
@@ -142,7 +145,7 @@ P.book = id => {
   <section class="band"><div class="wrap bd">${A.bookCover(b)}
     <div style="display:grid;gap:18px">
       <p class="lead" style="color:var(--ink)">${esc(tx(b.d))}</p>
-      <div class="chips"><span class="chip">${t('author')}: ${esc(tx(D.AUTHOR))}</span><span class="chip">${t('pages',{n:b.pages})}</span>${b.real?`<span class="chip">${t('from_series')}</span>`:''}</div>
+      <div class="chips">${(()=>{ const c=D.BOOK_CATS.find(x=>x[0]===b.cat); return c?`<span class="chip bcatchip">${esc(tx(c[1]))}</span>`:''; })()}<span class="chip">${t('author')}: ${esc(tx(D.AUTHOR))}</span><span class="chip">${t('pages',{n:b.pages})}</span>${b.real?`<span class="chip">${t('from_series')}</span>`:''}</div>
       <h3>${t('choose_fmt')}</h3>
       <div style="display:grid;gap:10px" role="group">${opts.map(([v,pr,note],i)=>`<button type="button" class="opt" data-opt="${v}" aria-pressed="${i===0}"><span><b>${t(v)}</b><br><span class="small muted">${note}</span></span><span class="price">${pr}</span></button>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn${A.inCart('book',b.id)?' added':''}" type="button" id="addBook">${A.cartBtnInner('book',b.id)}</button><button class="btn gold" type="button" id="buyBook">${t('buy_now')}</button>${A.bookPreview?`<a class="btn ghost" href="#lookinside" id="lookBtn">${esc(tx(['ভেতরে দেখুন','تصفّح الكتاب','Look inside']))}</a>`:''}</div>
@@ -434,7 +437,7 @@ P.donate = () => {
       const ma = m.querySelector('#dman .mamt'); if(ma) ma.textContent = DN.amt ? (bd ? fmtAmt(DN.amt) : fmtAmt(DN.amt)+' (≈ ৳'+num(Math.round(DN.amt*120))+')') : t('amount');
     };
     m.querySelectorAll('input[name=dmeth]').forEach(r=>r.addEventListener('change', upd));
-    m.querySelector('#dcopy')?.addEventListener('click', () => { try{ navigator.clipboard.writeText(D.PAY_NUMBER); }catch(e){} A.toast(t('man_copied')); });
+    m.querySelector('#dcopy')?.addEventListener('click', e => A.copyText(D.PAY_NUMBER, e.currentTarget, t('man_copied')));
     m.addEventListener('click', e => {
       const a=e.target.closest('[data-dt]'), f=e.target.closest('[data-df]'), n=e.target.closest('[data-da]');
       if(a) DN.type=a.dataset.dt; if(f) DN.freq=f.dataset.df; if(n){ DN.amt=+n.dataset.da; m.querySelector('#damt').value=''; }

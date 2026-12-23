@@ -102,7 +102,7 @@ P.checkout = arg => {
               <div class="field"><label for="mfrom">${t('man_from')} *</label><input id="mfrom" type="tel" dir="ltr" inputmode="tel" autocomplete="tel"></div>
               <div class="field full"><label for="mtrx">${t('man_trx')} *</label><input id="mtrx" dir="ltr" autocapitalize="characters" spellcheck="false" maxlength="20"><span class="hint">${t('man_trx_h')}</span></div>
             </div></div>`;
-          box.querySelector('#mcopy').addEventListener('click', () => { try{ navigator.clipboard.writeText(D.PAY_NUMBER); }catch(e){} A.toast(t('man_copied')); });
+          box.querySelector('#mcopy').addEventListener('click', e => A.copyText(D.PAY_NUMBER, e.currentTarget, t('man_copied')));
         }
         box.querySelector('.mamt').textContent = '৳'+num(now);
       } else box.innerHTML = `<b style="color:var(--brand-ink)">${esc(mt.name)}</b><br>${t('mi_'+(mt.bd?'mfs':mt.id))}`;

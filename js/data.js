@@ -250,31 +250,34 @@ const KIDS = [
 
 // Books — based on DOA's own series. fmt: both | ebook | print
 const BOOKS = [
-  { id:'daily-5-arabic-words', bc:'#153151', bk:'#D4AF5A', fmt:'both', bdt:450, ebdt:250, usd:9, eusd:5, pages:384, real:true, ar:'كلمات',
+  { id:'daily-5-arabic-words', cat:'arabic', bc:'#153151', bk:'#D4AF5A', fmt:'both', bdt:450, ebdt:250, usd:9, eusd:5, pages:384, real:true, ar:'كلمات',
     t:['প্রতিদিন ৫টি আরবি শব্দ','خمس كلمات عربية كل يوم','Five Arabic Words a Day'], sub:['৩৬৫ দিনের শব্দভান্ডার','مفردات ٣٦٥ يومًا','A 365-day vocabulary'],
     d:['সারা বছরের প্রতিদিন পাঁচটি করে শব্দ, অর্থ আর উদাহরণসহ। DOA-র জনপ্রিয় দৈনিক সিরিজ থেকে।','خمس كلمات لكل يوم من أيام السنة مع المعنى والأمثلة، من سلسلة DOA اليومية.','Five words for every day of the year, with meanings and examples, from DOA\'s daily series.'] },
-  { id:'arabic-short-stories', bc:'#13524F', bk:'#F1E3B8', fmt:'both', bdt:400, ebdt:200, usd:8, eusd:4, pages:160, real:true, ar:'قصص',
+  { id:'arabic-short-stories', cat:'arabic', bc:'#13524F', bk:'#F1E3B8', fmt:'both', bdt:400, ebdt:200, usd:8, eusd:4, pages:160, real:true, ar:'قصص',
     t:['আরবি ছোট গল্প ১–৫০','قصص عربية قصيرة ١–٥٠','Arabic Short Stories 1–50'], sub:['শব্দ, ব্যাকরণ ও কুইজসহ','مع المفردات والقواعد والأسئلة','With vocabulary, grammar and quizzes'],
     d:['পঞ্চাশটি ছোট গল্প, প্রতিটির সাথে শব্দার্থ, ব্যাকরণ আর অনুশীলনের প্রশ্ন।','خمسون قصة قصيرة، لكلّ منها مفردات وقواعد وأسئلة.','Fifty short stories, each with vocabulary, a grammar point and practice questions.'] },
-  { id:'subtle-differences', bc:'#1F4470', bk:'#CFE0F2', fmt:'ebook', ebdt:180, eusd:4, pages:120, real:true, ar:'الفروق',
+  { id:'subtle-differences', cat:'arabic', bc:'#1F4470', bk:'#CFE0F2', fmt:'ebook', ebdt:180, eusd:4, pages:120, real:true, ar:'الفروق',
     t:['আরবি শব্দের সূক্ষ্ম পার্থক্য','الفروق اللغوية','Subtle Differences in Arabic'], sub:['১০০টি শব্দ-জোড়া','مئة زوج من الكلمات','100 word pairs'],
     d:['কাছাকাছি অর্থের ১০০ জোড়া শব্দের পার্থক্য, কুরআনের উদাহরণসহ।','الفرق بين مئة زوج من الكلمات المتقاربة مع أمثلة من القرآن.','The difference between 100 pairs of near-synonyms, with Qur\'anic examples.'] },
-  { id:'scholars-sayings', bc:'#3A2E22', bk:'#D4AF5A', fmt:'both', bdt:350, ebdt:150, usd:7, eusd:3, pages:220, real:true, ar:'أقوال',
+  { id:'scholars-sayings', cat:'sayings', bc:'#3A2E22', bk:'#D4AF5A', fmt:'both', bdt:350, ebdt:150, usd:7, eusd:3, pages:220, real:true, ar:'أقوال',
     t:['আলেমদের ১০০ বাণী','مئة قولٍ من أقوال العلماء','100 Sayings of the Scholars'], sub:['জ্ঞান ও আমলের পথে','في طريق العلم والعمل','On knowledge and action'],
     d:['জ্ঞান, আমল আর আদব নিয়ে পূর্বসূরি আলেমদের নির্বাচিত বাণী, উৎসসহ।','أقوالٌ مختارة للسلف في العلم والعمل والأدب، مع مصادرها.','Selected sayings of the early scholars on knowledge, action and manners, with sources.'] },
-  { id:'masnun-duas', bc:'#0F3F3C', bk:'#BFE7DA', fmt:'both', bdt:200, ebdt:100, usd:4, eusd:2, pages:96, real:true, ar:'أدعية',
+  { id:'masnun-duas', cat:'dua-adab', bc:'#0F3F3C', bk:'#BFE7DA', fmt:'both', bdt:200, ebdt:100, usd:4, eusd:2, pages:96, real:true, ar:'أدعية',
     t:['মাসনূন দোয়া','الأدعية المسنونة','Duas from the Sunnah'], sub:['সকাল-সন্ধ্যা ও প্রতিদিনের','الصباح والمساء واليوم','Morning, evening and daily'],
     d:['সহীহ হাদীস থেকে প্রতিদিনের দোয়া, আরবি, উচ্চারণ ও অর্থসহ।','أدعية يومية من الأحاديث الصحيحة بالعربية والنطق والمعنى.','Daily duas from authentic hadith, in Arabic with transliteration and meaning.'] },
-  { id:'islamic-adab', bc:'#6E5431', bk:'#F4E6C8', fmt:'print', bdt:300, usd:6, pages:140, real:true, ar:'آداب',
+  { id:'islamic-adab', cat:'dua-adab', bc:'#6E5431', bk:'#F4E6C8', fmt:'print', bdt:300, usd:6, pages:140, real:true, ar:'آداب',
     t:['ইসলামী আদব','الآداب الإسلامية','Islamic Manners'], sub:['ঘরে, মসজিদে, পথে','في البيت والمسجد والطريق','At home, at the masjid, on the road'],
     d:['খাওয়া, ঘুম, সফর, মজলিস আর পরিবারে সুন্নাহর আদব।','آداب السنة في الطعام والنوم والسفر والمجالس والأسرة.','Sunnah manners for eating, sleeping, travel, gatherings and family.'] },
-  { id:'wonders-of-quran', bc:'#1B2F4A', bk:'#E7D6A8', fmt:'ebook', ebdt:150, eusd:3, pages:110, real:true, ar:'إعجاز',
+  { id:'wonders-of-quran', cat:'quran', bc:'#1B2F4A', bk:'#E7D6A8', fmt:'ebook', ebdt:150, eusd:3, pages:110, real:true, ar:'إعجاز',
     t:['কুরআনের বিস্ময়','من عجائب القرآن','Wonders of the Qur\'an'], sub:['ভাষা ও অর্থের সৌন্দর্য','جمال اللفظ والمعنى','Beauty of word and meaning'],
     d:['কুরআনের ভাষা, গঠন আর অর্থের সৌন্দর্য নিয়ে ছোট ছোট অধ্যায়।','فصولٌ قصيرة عن جمال لغة القرآن وبنائه ومعانيه.','Short chapters on the beauty of the Qur\'an\'s language, structure and meaning.'] },
-  { id:'first-steps-nahw', bc:'#8A3A31', bk:'#F6D9C9', fmt:'both', bdt:380, ebdt:190, usd:8, eusd:4, pages:180, ar:'النحو',
+  { id:'first-steps-nahw', cat:'arabic', bc:'#8A3A31', bk:'#F6D9C9', fmt:'both', bdt:380, ebdt:190, usd:8, eusd:4, pages:180, ar:'النحو',
     t:['নাহুর প্রথম পাঠ','الخطوات الأولى في النحو','First Steps in Nahw'], sub:['ছকে ছকে সহজ ব্যাকরণ','النحو الميسّر بالجداول','Grammar made simple, in tables'],
     d:['লেভেল ১ ও ২-এর শিক্ষার্থীদের জন্য ছক, উদাহরণ আর অনুশীলনে নাহু।','النحو بالجداول والأمثلة والتمارين لطلاب المستويين الأول والثاني.','Nahw in tables, examples and exercises, for Level 1 and 2 students.'] }
 ];
+
+// Book categories, in the order they show on the Books page
+const BOOK_CATS = [['arabic',['আরবি ভাষা','اللغة العربية','Arabic language']],['quran',['কুরআন','القرآن','Qur\'an']],['dua-adab',['দোয়া ও আদব','الأدعية والآداب','Duas and manners']],['sayings',['আলেমদের বাণী ও চিন্তা','أقوال العلماء والفكر','Scholars\' sayings']]];
 
 const AUTHOR = ['ইসমাইল নায়েফ','إسماعيل نايف','Ismail Nayef'];
 
@@ -317,5 +320,5 @@ const AVAIL = {
 const EMAIL = 'addirasahonlineacademy@gmail.com';
 const TELEGRAM = 'https://t.me/ad_dirasah';
 const PAY_NUMBER = '+8801885289951'; /* bKash and Nagad, for direct payment with a transaction ID */
-return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM};
+return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,BOOK_CATS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM};
 })();

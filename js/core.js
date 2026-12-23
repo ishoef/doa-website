@@ -145,7 +145,8 @@ function bookCover(b){
 }
 function bookCard(b){
   const e = b.fmt==='ebook', pr = e ? money(b.ebdt,b.eusd) : money(b.bdt,b.usd);
-  return `<a class="book" href="#book-${b.id}">${bookCover(b)}<span class="bt">${esc(tx(b.t))}</span>
+  const cat = (D.BOOK_CATS||[]).find(x=>x[0]===b.cat);
+  return `<a class="book" href="#book-${b.id}">${bookCover(b)}${cat?`<span class="bcat">${esc(tx(cat[1]))}</span>`:''}<span class="bt">${esc(tx(b.t))}</span>
     <span class="bp"><span class="price">${pr}</span><span class="fmt-tag">${t(b.fmt==='both'?'both':b.fmt)}</span></span></a>`;
 }
 function ph(title, lead, glyph='', crumbs=[], style=''){
@@ -167,6 +168,14 @@ const inCart = (k,id) => cart.some(x=>x.k===k&&x.id===id);
 // a cart button that shows the item is in the cart: green, with a tick
 const addedLabel = () => `<span class="tick" aria-hidden="true">${I.check}</span>${t('in_cart')}`;
 function markAdded(b){ b.classList.add('added'); b.innerHTML = addedLabel(); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+// a copy button that shows it worked: green with a tick and "Copied" for two seconds
+function copyDone(b, msg){
+  if(!b) return; if(!b.dataset.orig) b.dataset.orig = b.innerHTML;
+  b.classList.add('added','copied'); b.innerHTML = `<span class="tick" aria-hidden="true">${I.check}</span>${t('c_copied')}`;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); toast(msg || t('c_copied'));
+  clearTimeout(b._ct); b._ct = setTimeout(()=>{ b.classList.remove('added','copied','pop'); b.innerHTML = b.dataset.orig; }, 2000);
+}
+function copyText(text, b, msg){ try{ navigator.clipboard.writeText(text); }catch(_){} copyDone(b, msg); }
 const cartBtnInner = (k,id) => inCart(k,id) ? addedLabel() : t('add_cart');
 
 /* ---------- toast & modal ---------- */
@@ -239,7 +248,7 @@ function chrome(){
 }
 
 /* ---------- router ---------- */
-const PREFIX = ['course-','program-','book-','kid-','learn-','project-','checkout-','teacher-'];
+const PREFIX = ['course-','program-','book-','kid-','learn-','project-','checkout-','teacher-','dept-'];
 function parse(){
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
   for(const p of PREFIX) if(h.startsWith(p)) return [p.slice(0,-1), h.slice(p.length)];
@@ -327,6 +336,6 @@ function boot(){
 }
 
 return { ill, D, I, t, tx, num, esc, money, priceOf, currency, store, pattern, STAR, prog, course, teacher, kid, book,
-  isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, markAdded, cartBtnInner, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
+  isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, markAdded, cartBtnInner, copyText, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
   toast, modal, closeModal, render, boot, lang:()=>lang, L:()=>L, LOCALE:()=>LOCALE[L] };
 })();

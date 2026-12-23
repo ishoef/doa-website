@@ -168,7 +168,8 @@ const AB = {
   r:['বিশ্ববাস্তবতার চ্যালেঞ্জ পেরোতে বহুমুখী কার্যক্রমের মধ্য দিয়ে এগিয়ে চলবে আদ-দিরাসাহ। জ্ঞানের আলোয় দীপ্ত ও উম্মাহর চিন্তায় নিমগ্ন আলেমদের তত্ত্বাবধানে পাঠসমৃদ্ধ প্রোগ্রামগুলোর পাশাপাশি প্রকাশনা, রচনা ও মিডিয়া বিভাগের মাধ্যমে খুব শিগগিরই কার্যক্রম পূর্ণতা পাবে, ইন শা আল্লাহ।',
      'تمضي الدراسة في أنشطةٍ متعدّدة لمواجهة تحدّيات الواقع العالمي. وإلى جانب البرامج العلمية بإشراف علماء أضاءهم نور العلم وشغلهم همّ الأمة، ستكتمل أعمالنا قريبًا بقسم النشر وقسم التأليف وقسم الإعلام، إن شاء الله.',
      'Ad-Dirasah will move forward through many kinds of work to meet the challenges of today\'s world. Alongside programs rich in study, led by scholars lit by knowledge and devoted to the Ummah\'s concerns, our work will soon be complete with publishing, writing and media departments, in sha Allah.'],
-  depts:[['প্রকাশনা বিভাগ','قسم النشر','Publishing'],['রচনা বিভাগ','قسم التأليف','Writing'],['মিডিয়া বিভাগ','قسم الإعلام','Media']]
+  depts:[['publishing',['প্রকাশনা বিভাগ','قسم النشر','Publishing']],['writing',['রচনা বিভাগ','قسم التأليف','Writing']],['media',['মিডিয়া বিভাগ','قسم الإعلام','Media']]],
+  dmore:['বিস্তারিত পরিকল্পনা দেখুন','اعرض الخطة المفصّلة','See the detailed plan']
 };
 const abL = a => esc(tx(a));
 const abSection = () => `
@@ -179,7 +180,7 @@ const abSection = () => `
     <h3 class="ab-pt">${abL(AB.pt)}</h3>
     <div class="ab-progs">${AB.progs.map(([id,txt],i)=>{ const p = D.PROGRAMS.find(x=>x.id===id); return `<a class="ab-prog" href="#program-${id}" style="--pc:${p.pc}"><small>${abL(AB.ord[i])}</small><b>${abL(p.name)}</b><p>${abL(txt)}</p></a>`; }).join('')}</div>
     <div class="ab-first"><div><h3>${abL(AB.ft)}</h3><p>${abL(AB.f)}</p></div><a class="btn gold" href="#program-arabic">${abL(AB.fbtn)}</a></div>
-    <div class="ab-road"><h3>${abL(AB.rt)}</h3><p>${abL(AB.r)}</p><ul class="ab-depts">${AB.depts.map(d=>`<li>${abL(d)}</li>`).join('')}</ul></div>
+    <div class="ab-road"><h3>${abL(AB.rt)}</h3><p>${abL(AB.r)}</p><ul class="ab-depts">${AB.depts.map(([id,d])=>`<li><a href="#dept-${id}" title="${abL(AB.dmore)}">${abL(d)}<span aria-hidden="true" class="ab-dgo">›</span></a></li>`).join('')}</ul></div>
   </div></section>`;
 P.about = () => ({ title:t('about'), h: A.ph(t('about'), t('ab_lead'), 'الدراسة', [[null,t('about')]]) + `
   <section class="band"><div class="wrap cols2">
@@ -235,7 +236,7 @@ P.contact = () => ({ title:t('contact'), h: A.ph(t('contact'), t('c_lead2'), 'ت
   on(m){
     let topic='adm';
     m.addEventListener('click', e => {
-      const cp=e.target.closest('[data-copy]'); if(cp){ try{ navigator.clipboard.writeText(cp.dataset.copy); }catch(_){} A.toast(t('c_copied')); }
+      const cp=e.target.closest('[data-copy]'); if(cp){ A.copyText(cp.dataset.copy, cp); }
       const tb=e.target.closest('[data-ct]'); if(tb){ topic=tb.dataset.ct; m.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-pressed',b===tb)); }
     });
     m.querySelector('#cform').addEventListener('submit', e => { e.preventDefault();
