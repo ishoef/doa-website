@@ -1020,3 +1020,9 @@ html[lang=en] .thumb .pt b{font-family:var(--f-body)}
 .tph-chips .tkind{background:#fff;color:var(--pc,var(--navy));border-color:#fff;font-weight:700}
 .tnote{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;font-size:15px;color:var(--ink-2)}
 .tnote a{font-weight:600}
+
+/* v35: Kidsland button on the home page (its colours were only set on Kidsland pages) */
+section.k{--k-sun:#FFC94A;--k-ink:#153151;--k-coral:#FF7A62;--k-mint:#7EDDB4}
+section.k .k-btn::after{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+html[dir=rtl] section.k .k-btn::after{transform:scaleX(-1)}
+.k-btn:focus-visible{outline:3px solid #153151;outline-offset:4px}
