@@ -133,12 +133,61 @@ P.admission = () => {
 };
 
 /* ---- About, FAQ, contact ---- */
+/* About: how we work and how we think (text from Ismail, lightly edited) */
+const AB = {
+  t:['আমাদের কর্মধারা ও চিন্তা-বিকাশ','منهجنا ورؤيتنا الفكرية','How we work and how we think'],
+  p1:['জ্ঞানগত জাগরণের এক মহাপ্রত্যয় নিয়ে আদ-দিরাসাহর প্রতিষ্ঠা, তারুণ্যের ঐশ্বর্য আর ইলমে ওহীর আলোয় দীপ্ত কিছু তরুণের হাত ধরে। এই স্বপ্নবাজ তরুণদের আকাশছোঁয়া স্বপ্নের ঊর্ধ্বযাত্রার বাহন হতে যাচ্ছে Ad-Dirasah Online Academy (DOA)।',
+      'تأسّست الدراسة بعزمٍ كبيرٍ على نهضةٍ علمية، على أيدي شبابٍ يتألّقون بحيوية الشباب ونور علم الوحي. وأكاديمية الدراسة أونلاين (DOA) هي المركب الذي يحمل أحلام هؤلاء الشباب نحو آفاقها العالية.',
+      'Ad-Dirasah was founded with a great resolve for an awakening in knowledge, by young people bright with the energy of youth and the light of revealed knowledge. Ad-Dirasah Online Academy (DOA) is the vehicle that will carry their high hopes upward.'],
+  p2:['আদ-দিরাসাহ মনে করে, একটি সমাজ শীর্ষে পৌঁছায় এই ধারাবাহিকতায়:','ترى الدراسة أن المجتمع يبلغ قمّته بهذا التسلسل:','We believe a society reaches its height through this sequence:'],
+  steps:[['পাঠ','القراءة','Reading'],['চিন্তাবিকাশ','نموّ الفكر','Growth in thought'],['নিখাদ বোধ-বিশ্বাস','صفاء العقيدة والفهم','Sound belief'],['জাগরণ','النهضة','Awakening'],['সফলতা','الفلاح','Success']],
+  p3:['তাই প্রাথমিকভাবে চারটি প্রোগ্রামে আমাদের পাঠ্যক্রম সাজানো হয়েছে। প্রতিটি প্রোগ্রামের রয়েছে নিজস্ব লক্ষ্য, আর তা পূরণে থাকবে:','ولذلك نُظّم منهجنا مبدئيًا في أربعة برامج، لكلٍّ منها أهدافه الخاصة، ولتحقيقها تكون:','So, to begin with, our curriculum is arranged in four programs. Each has its own aims, and to meet them there will be:'],
+  how:[['গুচ্ছ কোর্স','دوراتٌ مجمّعة','Course bundles'],['বিষয়ভিত্তিক অন-ডিমান্ড কোর্স','دوراتٌ عند الطلب في الموضوع','On-demand courses on the subject'],['সাপ্তাহিক ও মাসিক মাজলিস','مجالس أسبوعية وشهرية','Weekly and monthly majlis']],
+  pt:['আমাদের চারটি প্রোগ্রাম','برامجنا الأربعة','Our four programs'],
+  ord:[['১ম প্রোগ্রাম','البرنامج الأول','Program 1'],['২য় প্রোগ্রাম','البرنامج الثاني','Program 2'],['৩য় প্রোগ্রাম','البرنامج الثالث','Program 3'],['৪র্থ প্রোগ্রাম','البرنامج الرابع','Program 4']],
+  progs:[
+    ['quran',['কুরআন শেখাবে এবং প্রজন্মকে কুরআনের সাথে যুক্ত করবে। হাদীস ও সাহাবায়ে কেরামের আসারের আলোকে বিশুদ্ধ তাফসীরের মাধ্যমে কুরআনের জ্ঞান তাদের হৃদয়ে রোপণ করবে।',
+      'يعلّم القرآنَ ويربط الجيل به، ويغرس علومه في قلوبهم من خلال التفسير الصحيح في ضوء الحديث وآثار الصحابة رضي الله عنهم.',
+      'Teaches the Qur\'an and connects the new generation to it, planting its knowledge in them through sound tafsir in the light of the hadith and the reports of the Companions.']],
+    ['islamic',['প্রজন্মের মাঝে ইসলাম সম্পর্কে সুস্পষ্ট ধারণা ছড়িয়ে দেবে এবং ইসলামের গুরুত্বপূর্ণ শাখাগুলোর মৌলিক জ্ঞান শেখাবে। ইসলামী সমাজভাবনা, ইসলামী আইন ও বিশ্বভাবনায় তাদের চিন্তাকে আলোড়িত করবে, আর বিশ্ববাস্তবতার আলোকে ইসলামী আদর্শের যুগোপযোগী ভাষ্য নির্মাণ করবে।',
+      'ينشر تصوّرًا واضحًا عن الإسلام بين الجيل، ويعلّم أساسيات فروعه المهمّة، ويحرّك تفكيرهم في الفكر الاجتماعي والتشريع الإسلامي والرؤية العالمية، ويصوغ خطابًا معاصرًا للمنهج الإسلامي في ضوء الواقع العالمي.',
+      'Spreads a clear understanding of Islam and teaches the basics of its key branches. It stirs young minds on Islamic social thought, Islamic law and a world view, and builds a voice for the Islamic ideal that speaks to today\'s world.']],
+    ['arabic',['আরবি ভাষা শিক্ষার মাধ্যমে প্রজন্মকে কুরআন ও হাদীসের সাথে সরাসরি পরিচিত করবে এবং তাদের আত্মিক যোগসূত্র হয়ে কাজ করবে। ফলে কুরআন ও হাদীসের ভাষাতেই তারা ইসলামের চেতনা ও বোধ-বিশ্বাসে সমৃদ্ধ হবে।',
+      'يعرّف الجيلَ بالقرآن والحديث مباشرةً من خلال تعلّم العربية، ويكون صلةً روحيةً لهم بهما، فيتغذّون بروح الإسلام وعقيدته بلغة القرآن والحديث نفسها.',
+      'Introduces the new generation directly to the Qur\'an and hadith by teaching Arabic, and becomes their spiritual bond with them, so they grow in the spirit and beliefs of Islam in the very language of the Qur\'an and hadith.']],
+    ['youth',['তরুণ-তরুণীদের আধুনিকতার বিষাক্ত দিকগুলো সম্পর্কে সচেতন করবে এবং একবিংশ শতাব্দীর জাহিলিয়্যাতগুলো তাদের সামনে চিহ্নিত করবে। জ্ঞানগত ও মনস্তাত্ত্বিকভাবে তাদের উম্মাহসচেতন মুসলিম ব্যক্তিত্বে রূপান্তর করবে এবং আদর্শিক লড়াইয়ের জন্য প্রস্তুত করবে।',
+      'يوعّي الشباب والفتيات بسموم الحداثة، ويكشف لهم جاهليات القرن الحادي والعشرين، ويصوغ منهم شخصياتٍ مسلمةً واعيةً بالأمة علميًا ونفسيًا، ويؤهّلهم للمعركة الفكرية.',
+      'Makes young men and women aware of the harms in modernity and names the jahiliyyah of the twenty-first century for them. It shapes them, in knowledge and in mind, into Muslims who care for the Ummah, and prepares them for the struggle of ideas.']]
+  ],
+  ft:['আমাদের প্রথম পাঠ','درسنا الأول','Our first lesson'],
+  f:['আরবি ভাষা প্রোগ্রামের অল স্কিল এরাবিক ল্যাঙ্গুয়েজ কোর্সের মাধ্যমে ইলমে ওহীর মূল উৎসের সাথে যোগসূত্র তৈরি করেই শুরু হচ্ছে আমাদের প্রথম পাঠ। ধীরে ধীরে সব প্রোগ্রাম আরও বিস্তারিত কার্যক্রমের মাধ্যমে পূর্ণতা পাবে, ইন শা আল্লাহ।',
+     'يبدأ درسنا الأول بدورة اللغة العربية الشاملة لجميع المهارات ضمن برنامج اللغة العربية، لنصل الطلاب بالمصدر الأصيل لعلم الوحي. ثم تكتمل البرامج كلها تدريجيًا بأنشطةٍ أكثر تفصيلًا، إن شاء الله.',
+     'Our first lesson begins with the All-Skill Arabic Language course in the Arabic program, building a link to the original source of revealed knowledge. Step by step, every program will grow with more detailed activities, in sha Allah.'],
+  fbtn:['আরবি প্রোগ্রাম দেখুন','اعرض برنامج العربية','See the Arabic program'],
+  rt:['সামনের পথ','الطريق أمامنا','The road ahead'],
+  r:['বিশ্ববাস্তবতার চ্যালেঞ্জ পেরোতে বহুমুখী কার্যক্রমের মধ্য দিয়ে এগিয়ে চলবে আদ-দিরাসাহ। জ্ঞানের আলোয় দীপ্ত ও উম্মাহর চিন্তায় নিমগ্ন আলেমদের তত্ত্বাবধানে পাঠসমৃদ্ধ প্রোগ্রামগুলোর পাশাপাশি প্রকাশনা, রচনা ও মিডিয়া বিভাগের মাধ্যমে খুব শিগগিরই কার্যক্রম পূর্ণতা পাবে, ইন শা আল্লাহ।',
+     'تمضي الدراسة في أنشطةٍ متعدّدة لمواجهة تحدّيات الواقع العالمي. وإلى جانب البرامج العلمية بإشراف علماء أضاءهم نور العلم وشغلهم همّ الأمة، ستكتمل أعمالنا قريبًا بقسم النشر وقسم التأليف وقسم الإعلام، إن شاء الله.',
+     'Ad-Dirasah will move forward through many kinds of work to meet the challenges of today\'s world. Alongside programs rich in study, led by scholars lit by knowledge and devoted to the Ummah\'s concerns, our work will soon be complete with publishing, writing and media departments, in sha Allah.'],
+  depts:[['প্রকাশনা বিভাগ','قسم النشر','Publishing'],['রচনা বিভাগ','قسم التأليف','Writing'],['মিডিয়া বিভাগ','قسم الإعلام','Media']]
+};
+const abL = a => esc(tx(a));
+const abSection = () => `
+  <section class="band paper ab"><div class="wrap">
+    <div class="ab-intro"><h2>${abL(AB.t)}</h2><p class="lead">${abL(AB.p1)}</p><p>${abL(AB.p2)}</p>
+      <ol class="ab-flow">${AB.steps.map(s=>`<li>${abL(s)}</li>`).join('')}</ol>
+      <p>${abL(AB.p3)}</p><ul class="ab-how">${AB.how.map(h=>`<li>${abL(h)}</li>`).join('')}</ul></div>
+    <h3 class="ab-pt">${abL(AB.pt)}</h3>
+    <div class="ab-progs">${AB.progs.map(([id,txt],i)=>{ const p = D.PROGRAMS.find(x=>x.id===id); return `<a class="ab-prog" href="#program-${id}" style="--pc:${p.pc}"><small>${abL(AB.ord[i])}</small><b>${abL(p.name)}</b><p>${abL(txt)}</p></a>`; }).join('')}</div>
+    <div class="ab-first"><div><h3>${abL(AB.ft)}</h3><p>${abL(AB.f)}</p></div><a class="btn gold" href="#program-arabic">${abL(AB.fbtn)}</a></div>
+    <div class="ab-road"><h3>${abL(AB.rt)}</h3><p>${abL(AB.r)}</p><ul class="ab-depts">${AB.depts.map(d=>`<li>${abL(d)}</li>`).join('')}</ul></div>
+  </div></section>`;
 P.about = () => ({ title:t('about'), h: A.ph(t('about'), t('ab_lead'), 'الدراسة', [[null,t('about')]]) + `
   <section class="band"><div class="wrap cols2">
     <div><h2 style="margin-block-end:16px">${t('ab_1t')}</h2><p class="lead" style="color:var(--ink)">${t('ab_1')}</p></div>
     <div><h2 style="margin-block-end:16px">${t('ab_2t')}</h2><ul class="ticks" style="font-size:18px">${[1,2,3,4].map(i=>`<li>${t('ab_v'+i)}</li>`).join('')}</ul></div></div></section>
+  ${abSection()}
   <section class="band navy"><div class="wrap"><p class="quote">وَقُل رَّبِّ زِدْنِي عِلْمًا</p><p class="quote-src">${t('ayah_src')}</p>
-    <div class="world"><div><b>${t('world_n')}</b><span>${t('f_countries')}</span></div><div><b>${num(4)}</b><span>${t('f_programs')}</span></div><div><b>${num(3)}</b><span>${t('f_langs')}</span></div></div></div></section>
+    <div class="world"><div><b>${esc(tx(['৬,০০০+','٦٬٠٠٠+','6,000+']))}</b><span>${esc(tx(['শিক্ষার্থী আমাদের সাথে পড়ছেন','طالب وطالبة يدرسون معنا','students learning with us']))}</span></div><div><b>${t('world_n')}</b><span>${t('f_countries')}</span></div><div><b>${num(4)}</b><span>${t('f_programs')}</span></div><div><b>${num(3)}</b><span>${t('f_langs')}</span></div></div></div></section>
   <section class="band"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#teachers">${t('teachers')}</a><a class="btn ghost" href="#programs">${t('programs')}</a><a class="btn ghost" href="#contact">${t('contact')}</a></div></section>` });
 
 P.faq = () => ({ title:t('faq'), h: A.ph(t('faq'), '', '؟', [[null,t('faq')]]) + `

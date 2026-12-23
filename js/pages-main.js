@@ -93,8 +93,9 @@ P.home = () => {
       <button class="btn" type="button" data-install>${I.down.replace('<svg','<svg style="width:20px;height:20px"')}${t('inst_btn')}</button>
       <p class="small muted" style="margin-block-start:12px">${t('inst_ios')}</p></div>
     <div class="phones" aria-hidden="true">
-      <div class="phone"><div class="scr"><img src="img/mark-white.png" alt=""><span>Ad-Dirasah</span></div><div class="dock"><i></i><i></i><i></i><i></i></div></div>
       ${appScreen()}
+      <div class="phone splash"><div class="scr"><img src="img/mark-white.png" alt=""><span>Ad-Dirasah</span></div><div class="dock"><i></i><i></i><i></i><i></i></div></div>
+      ${classScreen()}
     </div>
   </div></section>`,
   on(m){ m.querySelectorAll('[data-preset]').forEach(a=>a.addEventListener('click',()=>{ preset = a.dataset.preset==='rec'?{f:'rec'}:{}; }));
@@ -121,6 +122,24 @@ function appScreen(){
       ${en.slice(0,3).map(e=>`<div class="arow"><img src="img/thumbs/${e.c.id}-${A.lang()}.jpg" alt=""><div><b>${esc(tx(e.c.t))}</b><i style="--p:${e.p}%"></i></div><span>${num(e.p)}%</span></div>`).join('')}
     </div>
     <div class="atabs"><span class="on">${ico('home')}</span><span>${ico('book')}</span><span>${ico('live')}</span><span>${ico('user')}</span></div>
+  </div></div>`;
+}
+
+/* the third phone: a class inside the app, with the video, notes and the class quiz */
+function classScreen(){
+  const c = A.course('arabic-level-2'); if(!c) return '';
+  const L = a => esc(tx(a)), unit = c.u[1];
+  const ico = k => I[k].replace('<svg','<svg aria-hidden="true"');
+  return `<div class="phone app lesson"><div class="ascr">
+    <div class="abar"><span dir="ltr">9:41</span><span class="asig"><i></i><i></i><i></i></span></div>
+    <div class="lhead"><span class="lback">‹</span><b>${esc(tx(c.t))}</b></div>
+    <div class="lvid"><span class="lword">${esc(unit[1])}</span><span class="lplay">${ico('play')}</span><div class="lbar"><i></i></div><small dir="ltr">12:40 / 30:00</small></div>
+    <div class="ltitle"><small>${L(['ক্লাস ৭','الدرس ٧','Class 7'])}</small><b>${L(unit)}</b></div>
+    <div class="lchips"><span>${L(['নোট','ملاحظات','Notes'])}</span><span>PDF</span><span>${L(['প্রশ্ন করুন','اسأل','Ask'])}</span></div>
+    <div class="lquiz"><small>${L(['ক্লাসের কুইজ · ১/৫','اختبار الدرس · ١/٥','Class quiz · 1/5'])}</small>
+      <p class="lq" dir="rtl" lang="ar">الكِتَابُ ...</p>
+      <div class="lopts"><span class="ok" dir="rtl" lang="ar">جَدِيدٌ</span><span dir="rtl" lang="ar">جَدِيدًا</span></div></div>
+    <div class="lnext"><span>${L(['পরের ক্লাস','الدرس التالي','Next class'])}</span><b>${L(c.u[2])}</b></div>
   </div></div>`;
 }
 
@@ -184,7 +203,7 @@ P.courses = () => {
     <div class="filters">
       ${seg('p',[['all',t('all')],...D.PROGRAMS.map(p=>[p.id,tx(p.short)])])}
       ${seg('f',[['all',t('all')],['live',t('f_live')],['rec',t('f_rec')]])}
-      ${seg('m',[['all',t('all')],['4',t('m4')],['6',t('m6')]])}
+      ${seg('m',[['all',t('all')],['3',t('m3')],['4',t('m4')],['6',t('m6')]])}
       <label class="search"><span class="sr">${t('search_ph')}</span>${I.search}<input id="cq" type="search" placeholder="${t('search_ph')}" value="${esc(F.q)}"></label>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-block-end:14px"><p class="count" id="ccount" aria-live="polite" style="margin:0"></p>
@@ -242,7 +261,7 @@ P.course = id => {
         <dt>${t('courses')}</dt><dd>${t('lessons',{n:c.les})}</dd><dt>${t('level')}</dt><dd>${t('lv'+c.lv)}</dd>
         <dt>${t('class_time')}</dt><dd>${esc(timeLine(c))}</dd><dt>${t('starts')}</dt><dd>${c.starts?esc(tx(c.starts)):c.f==='live'?t('ask_start'):t('any_day')}</dd></dl>
       <a class="btn gold block" href="#checkout-${c.id}">${t('enroll')}</a>
-      <button class="btn ghost block" type="button" data-add="course|${c.id}">${A.inCart('course',c.id)?t('in_cart'):t('add_cart')}</button>
+      <button class="btn ghost block${A.inCart('course',c.id)?' added':''}" type="button" data-add="course|${c.id}">${A.cartBtnInner('course',c.id)}</button>
       <a class="link small" href="#learn-${c.id}" style="align-self:center">${t('preview_course')}</a>
     </div></aside>
   </div></section>

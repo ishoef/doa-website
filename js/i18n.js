@@ -55,7 +55,7 @@ window.T = {
   // courses
   courses_lead:['প্রোগ্রাম, ধরন আর মেয়াদ দিয়ে খুঁজুন।','ابحث حسب البرنامج والنوع والمدة.','Filter by program, format and length.'],
   all:['সব','الكل','All'], f_live:['লাইভ','مباشر','Live'], f_rec:['রেকর্ডেড','مسجّل','Recorded'],
-  m4:['৪ মাস','٤ أشهر','4 months'], m6:['৬ মাস','٦ أشهر','6 months'], months:['{n} মাস','{n} أشهر','{n} months'],
+  m3:['৩ মাস','٣ أشهر','3 months'], m4:['৪ মাস','٤ أشهر','4 months'], m6:['৬ মাস','٦ أشهر','6 months'], months:['{n} মাস','{n} أشهر','{n} months'],
   lessons:['{n}টি ক্লাস','{n} درسًا','{n} lessons'], lv0:['শুরু থেকে','مبتدئ','Beginner'], lv1:['মাঝারি','متوسط','Intermediate'], lv2:['উচ্চতর','متقدم','Advanced'],
   search_ph:['কোর্সের নাম লিখুন','اكتب اسم الدورة','Search courses'], found:['{n}টি কোর্স','{n} دورة','{n} courses'],
   none_t:['এই ফিল্টারে কোনো কোর্স নেই','لا توجد دورات بهذا التصفية','No course matches these filters'], none_d:['একটা ফিল্টার সরিয়ে আবার দেখুন।','أزل أحد المرشّحات وحاول مجددًا.','Remove a filter and try again.'], reset:['ফিল্টার মুছুন','مسح المرشّحات','Clear filters'],

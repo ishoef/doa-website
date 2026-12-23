@@ -113,7 +113,7 @@ P.kid = id => {
         <dt>${t('format')}</dt><dd style="margin:0;font-weight:800;text-align:end">${k.f==='live'?t('f_live'):t('f_rec')}</dd><dt>${t('courses')}</dt><dd style="margin:0;font-weight:800;text-align:end">${t('lessons',{n:k.les})}</dd>
         <dt>${t('teacher')}</dt><dd style="margin:0;font-weight:800;text-align:end">${esc(tx(tc.name))}</dd></dl>
       <div style="display:grid;gap:12px"><a class="k-btn" href="#checkout-kid-${k.id}" style="justify-content:center">${t('k_join')}</a>
-        <button class="k-btn white" type="button" data-add="kid|${k.id}" style="justify-content:center">${A.inCart('kid',k.id)?t('in_cart'):t('add_cart')}</button></div>
+        <button class="k-btn white${A.inCart('kid',k.id)?' added':''}" type="button" data-add="kid|${k.id}" style="justify-content:center">${A.cartBtnInner('kid',k.id)}</button></div>
       <p class="small" style="margin-block-start:12px;color:#3D5874">${t('sample')}</p></aside>
   </div></section></div>`,
   };
@@ -145,14 +145,17 @@ P.book = id => {
       <div class="chips"><span class="chip">${t('author')}: ${esc(tx(D.AUTHOR))}</span><span class="chip">${t('pages',{n:b.pages})}</span>${b.real?`<span class="chip">${t('from_series')}</span>`:''}</div>
       <h3>${t('choose_fmt')}</h3>
       <div style="display:grid;gap:10px" role="group">${opts.map(([v,pr,note],i)=>`<button type="button" class="opt" data-opt="${v}" aria-pressed="${i===0}"><span><b>${t(v)}</b><br><span class="small muted">${note}</span></span><span class="price">${pr}</span></button>`).join('')}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="addBook">${t('add_cart')}</button><button class="btn gold" type="button" id="buyBook">${t('buy_now')}</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn${A.inCart('book',b.id)?' added':''}" type="button" id="addBook">${A.cartBtnInner('book',b.id)}</button><button class="btn gold" type="button" id="buyBook">${t('buy_now')}</button>${A.bookPreview?`<a class="btn ghost" href="#lookinside" id="lookBtn">${esc(tx(['ভেতরে দেখুন','تصفّح الكتاب','Look inside']))}</a>`:''}</div>
       ${A.sampleNote()}
     </div></div></section>
+  ${A.bookPreview ? A.bookPreview(b) : ''}
   <section class="band paper"><div class="wrap"><h2 style="margin-block-end:24px">${t('store_title')}</h2><div class="bgrid">${D.BOOKS.filter(x=>x.id!==b.id).slice(0,5).map(A.bookCard).join('')}</div></div></section>`,
   on(m){
     m.querySelectorAll('[data-opt]').forEach(o=>o.addEventListener('click',()=>{ pick=o.dataset.opt; m.querySelectorAll('[data-opt]').forEach(x=>x.setAttribute('aria-pressed',x===o)); }));
-    m.querySelector('#addBook').addEventListener('click',()=>A.addCart({k:'book',id:b.id,v:pick}));
+    m.querySelector('#addBook').addEventListener('click',e=>{ A.addCart({k:'book',id:b.id,v:pick}); A.markAdded(e.currentTarget); });
     m.querySelector('#buyBook').addEventListener('click',()=>{ location.hash='#checkout-book-'+b.id+'~'+pick; });
+    const lb = m.querySelector('#lookBtn'); if(lb) lb.addEventListener('click', e => { e.preventDefault(); m.querySelector('#lookinside')?.scrollIntoView({behavior:'smooth', block:'start'}); });
+    if(A.bookPreviewOn) A.bookPreviewOn(m);
   }};
 };
 

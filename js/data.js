@@ -42,7 +42,7 @@ const PROGRAMS = [
     path:[
       [['ভিত্তি','الأساس','Foundation'],['আকীদা ও ইবাদতের ফিকহ','العقيدة وفقه العبادات','Aqidah and the fiqh of worship']],
       [['সুন্নাহ','السنة','Sunnah'],['হাদীস পাঠ ও মুসতালাহ','قراءة الحديث والمصطلح','Reading hadith and its terminology']],
-      [['জীবনী','السيرة','Life'],['নবীজির ﷺ সীরাত','السيرة النبوية','The life of the Prophet ﷺ']],
+      [['জীবনী','السيرة','Life'],['নবীজির (সা.) সীরাত','السيرة النبوية','The life of the Prophet (pbuh)']],
       [['গভীরতা','التعمّق','Depth'],['উসূলুল ফিকহের পরিচিতি','مدخل إلى أصول الفقه','Introduction to usul al-fiqh']]
     ]},
   { id:'youth', core:['faith-modern-world','marriage-and-family','identity-and-purpose'], bonus:['digital-life'], /* core = what joining the program includes; bonus = supporting courses given free with it (sample) */ pc:'#8A3A31', word:'الشباب', icon:'compass',
@@ -98,6 +98,14 @@ const COURSES = [
     s:['ছোট দলে প্রতিদিনের পরিস্থিতিতে আরবিতে কথা বলার অভ্যাস।','تدريبٌ على الكلام بالعربية في مواقف الحياة اليومية ضمن مجموعات صغيرة.','Practise speaking Arabic in everyday situations, in small groups.'],
     u:[['নিজের পরিচয়','التعريف بالنفس','Introducing yourself'],['বাজার ও কেনাকাটা','السوق والتسوّق','At the market'],['ভ্রমণ','السفر','Travel'],['মসজিদ ও দরস','المسجد والدرس','At the masjid and class']]},
 
+  { id:'quran-200-words', p:'arabic', f:'rec', m:3, lv:0, w:'مفردات القرآن', tch:'t1', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['কুরআনের বেশি আসা ২০০ শব্দ','أكثر ٢٠٠ كلمة في القرآن','The 200 most frequent words of the Qur\'an'],
+    s:['কুরআনে সবচেয়ে বেশিবার আসা শব্দগুলো শিখে তিলাওয়াতের সময় অর্থ চেনা শুরু করুন।','تعلّم الكلمات الأكثر ورودًا في القرآن، وابدأ بفهم المعنى أثناء التلاوة.','Learn the words that come most often in the Qur\'an and start recognising meaning as you recite.'],
+    u:[['আল্লাহর নাম ও গুণ','أسماء الله وصفاته','Names and attributes of Allah'],['ক্রিয়াপদ','الأفعال','Verbs'],['হরফ ও সর্বনাম','الحروف والضمائر','Particles and pronouns'],['বারবার আসা বাক্যাংশ','عبارات متكررة','Repeated phrases']]},
+  { id:'arabic-handwriting', p:'arabic', f:'live', m:3, lv:0, w:'الكتابة', tch:'t7', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['আরবি লেখা ও হাতের লেখা','الكتابة والخط العربي','Arabic writing and handwriting'],
+    s:['হরফ জোড়া দিয়ে শুদ্ধ আর সুন্দর করে আরবি লেখা, নাসখ লিপিতে।','كتابة العربية صحيحةً جميلةً بوصل الحروف، بخط النسخ.','Write Arabic correctly and neatly by joining the letters, in Naskh script.'],
+    u:[['হরফের আকৃতি','أشكال الحروف','Letter shapes'],['হরফ জোড়া','وصل الحروف','Joining letters'],['হরকত ও চিহ্ন','الحركات والعلامات','Vowel marks and signs'],['শব্দ ও বাক্য লেখা','كتابة الكلمات والجمل','Writing words and sentences']]},
   { id:'tajwid-recitation', p:'quran', f:'live', m:6, lv:0, w:'التجويد', tch:'t2', bdt:3000, usd:30, les:72,
     sched:{d:[6,0,1,2],h:6,mi:30},
     t:['তাজবীদ ও সহীহ তিলাওয়াত','التجويد والتلاوة الصحيحة','Tajwid and correct recitation'],
@@ -122,6 +130,10 @@ const COURSES = [
     s:['কুরআনে সবচেয়ে বেশি আসা শব্দগুলো শিখে সরাসরি অর্থ বোঝা।','تعلّم أكثر الكلمات ورودًا في القرآن لفهم المعنى مباشرة.','Learn the most frequent Qur\'anic words and understand the meaning directly.'],
     u:[['সূরা আল-ফাতিহা','سورة الفاتحة','Al-Fatihah'],['সবচেয়ে বেশি আসা শব্দ','أكثر الكلمات ورودًا','The most frequent words'],['ক্রিয়ার রূপ চেনা','التعرّف على صيغ الأفعال','Spotting verb forms'],['আয়াত নিয়ে চিন্তা','التدبر في الآيات','Reflecting on verses']]},
 
+  { id:'adult-qaida', p:'quran', f:'live', m:3, lv:0, w:'القاعدة', tch:'t2', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['বড়দের কায়দা','القاعدة للكبار','Qaida for adults'],
+    s:['বড় হয়ে প্রথমবার কুরআন পড়া শিখছেন? ধীরে ধীরে, লজ্জা ছাড়া, শুরু থেকে।','تتعلّم قراءة القرآن لأول مرة وأنت كبير؟ خطوة خطوة ومن البداية.','Learning to read the Qur\'an for the first time as an adult? Step by step, from the very start.'],
+    u:[['হরফ চেনা','معرفة الحروف','Knowing the letters'],['হরকত','الحركات','Vowel marks'],['মাদ ও সুকূন','المد والسكون','Madd and sukun'],['আয়াত পড়া','قراءة الآيات','Reading verses']]},
   { id:'aqidah-foundations', p:'islamic', f:'rec', m:4, lv:0, w:'العقيدة', tch:'t4', bdt:2000, usd:20, les:32,
     t:['আকীদার ভিত্তি','أصول العقيدة','Foundations of aqidah'],
     s:['ঈমানের ছয় রুকন, তাওহীদ আর আহলুস সুন্নাহর মূলনীতি।','أركان الإيمان الستة والتوحيد وأصول أهل السنة.','The six pillars of faith, tawhid and the principles of Ahl al-Sunnah.'],
@@ -136,8 +148,8 @@ const COURSES = [
     s:['আরবাঈন নববী পাঠের সাথে হাদীসের পরিভাষা ও যাচাইয়ের পদ্ধতি।','قراءة الأربعين النووية مع مصطلح الحديث ومنهج التوثيق.','The Forty Hadith of an-Nawawi with hadith terminology and how narrations are verified.'],
     u:[['হাদীসের পরিচয়','تعريف الحديث','What a hadith is'],['সনদ ও মাতন','السند والمتن','Chain and text'],['সহীহ, হাসান, যঈফ','الصحيح والحسن والضعيف','Sahih, hasan, da\'if'],['আরবাঈন নববী','الأربعون النووية','The Forty Hadith']]},
   { id:'sirah-nabawiyyah', p:'islamic', f:'rec', m:4, lv:0, w:'السيرة', tch:'t5', bdt:2000, usd:20, les:30,
-    t:['সীরাতুন নবী ﷺ','السيرة النبوية','The life of the Prophet ﷺ'],
-    s:['মক্কা থেকে মদীনা, নবীজির ﷺ জীবন থেকে আজকের জন্য শিক্ষা।','من مكة إلى المدينة، دروسٌ من حياة النبي ﷺ لحياتنا اليوم.','From Makkah to Madinah: lessons from the Prophet\'s ﷺ life for ours today.'],
+    t:['সীরাতুন নবী (সা.)','السيرة النبوية','The life of the Prophet (pbuh)'],
+    s:['মক্কা থেকে মদীনা, নবীজির (সা.) জীবন থেকে আজকের জন্য শিক্ষা।','من مكة إلى المدينة، دروسٌ من حياة النبي ﷺ لحياتنا اليوم.','From Makkah to Madinah: lessons from the life of the Prophet (pbuh) for our lives today.'],
     u:[['নবুওয়াতের আগে','قبل البعثة','Before prophethood'],['মক্কি জীবন','العهد المكي','The Makkan years'],['হিজরত','الهجرة','The hijrah'],['মাদানী জীবন','العهد المدني','The Madinan years']]},
   { id:'tafsir-selected', p:'islamic', f:'rec', m:6, lv:1, w:'التفسير', tch:'t4', bdt:3000, usd:30, les:48,
     t:['তাফসীর: নির্বাচিত সূরা','تفسير سور مختارة','Tafsir of selected surahs'],
@@ -148,7 +160,15 @@ const COURSES = [
     t:['উসূলুল ফিকহের পরিচিতি','مدخل إلى أصول الفقه','Introduction to usul al-fiqh'],
     s:['বিধান কীভাবে বের হয়: কুরআন, সুন্নাহ, ইজমা আর কিয়াস।','كيف تُستنبط الأحكام: الكتاب والسنة والإجماع والقياس.','How rulings are derived: Qur\'an, Sunnah, consensus and analogy.'],
     u:[['হুকুমের প্রকার','أقسام الحكم','Types of ruling'],['দলীলের উৎস','مصادر الأدلة','Sources of evidence'],['আম ও খাস','العام والخاص','General and specific'],['কিয়াস','القياس','Analogy']]},
-  { id:'ulum-al-hadith', p:'islamic', f:'rec', m:4, lv:1, w:'علوم الحديث', tch:'t5', bdt:3000, usd:30, les:32, noimg:true, /* extra course, not in the program's core; price, length and lessons are placeholders */
+  { id:'perfect-salah', p:'islamic', f:'rec', m:3, lv:0, w:'الصلاة', tch:'t4', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['নামাজ শুদ্ধ করি','لنُصحّح صلاتنا','Correcting our salah'],
+    s:['অজু থেকে সালাম পর্যন্ত নামাজের মাসআলা, দলিলসহ সহজ ভাষায়।','أحكام الصلاة من الوضوء إلى التسليم بالأدلة وبلغة سهلة.','The rulings of prayer from wudu to the closing salam, simply and with evidence.'],
+    u:[['পবিত্রতা ও অজু','الطهارة والوضوء','Purity and wudu'],['নামাজের রুকন','أركان الصلاة','Pillars of prayer'],['সুন্নাত ও আদব','السنن والآداب','Sunnahs and manners'],['সাধারণ ভুল','أخطاء شائعة','Common mistakes']]},
+  { id:'forty-hadith', p:'islamic', f:'rec', m:3, lv:0, w:'الأربعون', tch:'t5', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['চল্লিশ হাদীস','الأربعون النووية','The Forty Hadith'],
+    s:['ইমাম নববীর আরবাঈন: প্রতিটি হাদীসের অর্থ, ব্যাখ্যা আর জীবনের শিক্ষা।','الأربعون النووية: معنى كل حديث وشرحه ودروسه في الحياة.','Imam an-Nawawi\'s Forty: the meaning, explanation and life lessons of each hadith.'],
+    u:[['হাদীস ১ থেকে ১০','الأحاديث ١ – ١٠','Hadith 1 to 10'],['হাদীস ১১ থেকে ২০','الأحاديث ١١ – ٢٠','Hadith 11 to 20'],['হাদীস ২১ থেকে ৩০','الأحاديث ٢١ – ٣٠','Hadith 21 to 30'],['হাদীস ৩১ থেকে ৪২','الأحاديث ٣١ – ٤٢','Hadith 31 to 42']]},
+  { id:'ulum-al-hadith', p:'islamic', f:'rec', m:4, lv:1, w:'علوم الحديث', tch:'t5', bdt:3000, usd:30, les:32, /* extra course, not in the program's core; price, length and lessons are placeholders */
     t:['উলূমুল হাদীস','علوم الحديث','Ulum al-Hadith'],
     s:['হাদীস সংরক্ষণের ইতিহাস, সনদ যাচাই, রাবীদের পরিচয় আর হাদীসের প্রকারভেদ, নিজের সময়ে।','تاريخ تدوين الحديث ونقد الإسناد ومعرفة الرواة وأقسام الحديث، بوقتك.','How hadith were preserved, checking chains, knowing the narrators and the kinds of hadith, at your own pace.'],
     u:[['হাদীস সংকলনের ইতিহাস','تاريخ تدوين الحديث','How hadith were compiled'],['সনদ ও তার যাচাই','الإسناد ونقده','The chain and how it is checked'],['জারহ ও তা\'দীল','الجرح والتعديل','Grading the narrators'],['হাদীসের প্রকারভেদ','أقسام الحديث','The kinds of hadith'],['হাদীসের প্রধান কিতাব','أمهات كتب الحديث','The main hadith collections']]},
@@ -170,7 +190,11 @@ const COURSES = [
   { id:'identity-and-purpose', p:'youth', f:'rec', m:4, lv:0, w:'الهوية', tch:'t6', bdt:1500, usd:15, les:20,
     t:['মুসলিম পরিচয় ও জীবনের লক্ষ্য','الهوية المسلمة وغاية الحياة','Muslim identity and purpose'],
     s:['আমি কে, কেন আছি, আর পড়াশোনা-ক্যারিয়ারে কীভাবে দ্বীন ধরে রাখব।','من أنا ولماذا أنا هنا، وكيف أحفظ ديني في دراستي وعملي.','Who I am, why I am here, and keeping my deen through study and career.'],
-    u:[['জীবনের উদ্দেশ্য','غاية الخلق','Why we were created'],['মুসলিম পরিচয়','الهوية المسلمة','Muslim identity'],['ক্যারিয়ার ও নিয়ত','العمل والنية','Career and intention'],['দাওয়াহর দায়িত্ব','مسؤولية الدعوة','Sharing the message']]}
+    u:[['জীবনের উদ্দেশ্য','غاية الخلق','Why we were created'],['মুসলিম পরিচয়','الهوية المسلمة','Muslim identity'],['ক্যারিয়ার ও নিয়ত','العمل والنية','Career and intention'],['দাওয়াহর দায়িত্ব','مسؤولية الدعوة','Sharing the message']]},
+  { id:'time-and-goals', p:'youth', f:'live', m:3, lv:0, w:'الوقت', tch:'t6', bdt:1800, usd:18, les:24, /* 3-month supporting course; price and lessons are placeholders */
+    t:['সময় ও লক্ষ্য','الوقت والهدف','Time and goals'],
+    s:['তরুণদের জন্য সময়ের হিসাব, অভ্যাস গড়া আর জীবনের লক্ষ্য ঠিক করা, ইসলামের আলোয়।','للشباب: إدارة الوقت وبناء العادات وتحديد الهدف في ضوء الإسلام.','For young people: managing time, building habits and setting life goals, in the light of Islam.'],
+    u:[['সময়ের মূল্য','قيمة الوقت','The value of time'],['দিনের পরিকল্পনা','تخطيط اليوم','Planning the day'],['ভালো অভ্যাস','العادات الحسنة','Good habits'],['জীবনের লক্ষ্য','هدف الحياة','A goal for life']]},
 ];
 
 const TEACHERS = [

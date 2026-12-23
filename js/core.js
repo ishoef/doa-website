@@ -111,7 +111,7 @@ const ILL = {
 };
 const CILL = {'arabic-level-1':'pen','arabic-level-2':'book','arabic-level-3':'scroll','arabic-level-4':'quill','nahw-intensive':'scroll','sarf-made-clear':'pen','spoken-arabic':'chat',
   'tajwid-recitation':'mic','tafsir-juz-amma':'mushaf','ulum-al-tafsir':'lamp','hifz-circle':'moon','quranic-arabic':'mushaf','aqidah-foundations':'lamp','tafsir-selected':'mushaf','fiqh-of-worship':'scale',
-  'hadith-studies':'scroll','ulum-al-hadith':'scroll','sirah-nabawiyyah':'compass','usul-al-fiqh':'scale','faith-modern-world':'heart','marriage-and-family':'rings','digital-life':'phone','identity-and-purpose':'user'};
+  'hadith-studies':'scroll','ulum-al-hadith':'scroll','sirah-nabawiyyah':'compass','usul-al-fiqh':'scale','faith-modern-world':'heart','marriage-and-family':'rings','digital-life':'phone','identity-and-purpose':'user','quran-200-words':'mushaf','arabic-handwriting':'pen','adult-qaida':'book','perfect-salah':'lamp','forty-hadith':'scroll','time-and-goals':'compass'};
 const ill = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ILL[k]||ILL.book}</svg>`;
 function thumbTitle(c){
   const m = c.id.match(/^arabic-level-(\d)$/);
@@ -164,6 +164,10 @@ function addCart(item){
   saveCart(); toast(t('added'));
 }
 const inCart = (k,id) => cart.some(x=>x.k===k&&x.id===id);
+// a cart button that shows the item is in the cart: green, with a tick
+const addedLabel = () => `<span class="tick" aria-hidden="true">${I.check}</span>${t('in_cart')}`;
+function markAdded(b){ b.classList.add('added'); b.innerHTML = addedLabel(); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+const cartBtnInner = (k,id) => inCart(k,id) ? addedLabel() : t('add_cart');
 
 /* ---------- toast & modal ---------- */
 let toastT;
@@ -228,7 +232,7 @@ function chrome(){
     <div><h4>${t('academy_h')}</h4>${['about','teachers','store','donate','builder'].map(k=>`<a href="#${k}">${k==='builder'?t('builder'):t(k)}</a>`).join('')}</div>
     <div><h4>${t('help_h')}</h4>${['admission','faq','verify','contact'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}
       <label class="small" for="curSel" style="display:block;margin-block:12px 6px">${t('currency')}</label>
-      <select id="curSel" style="max-width:160px;background:transparent;color:#fff;border-color:rgba(255,255,255,.25)"><option value="BDT">৳ BDT</option><option value="USD">$ USD</option></select></div>
+      <select id="curSel" class="cursel"><option value="BDT">৳ BDT</option><option value="USD">$ USD</option></select></div>
     <div class="legal"><span>${t('rights')}</span><span>${t('sample')}</span></div></div>`;
   document.getElementById('curSel').value = currency();
   applyTheme(); saveCart();
@@ -302,7 +306,7 @@ function boot(){
     if(e.target.closest('[data-install]')){ install(); return; }
     if(e.target.closest('#instLater')){ store.set('instDismiss',true); document.getElementById('instBar').classList.remove('show'); return; }
     const ac = e.target.closest('[data-add]');
-    if(ac){ const [k,id,v] = ac.dataset.add.split('|'); addCart({k,id,v:v||''}); ac.textContent=t('in_cart'); return; }
+    if(ac){ const [k,id,v] = ac.dataset.add.split('|'); addCart({k,id,v:v||''}); markAdded(ac); return; }
   });
   document.addEventListener('change', e => { if(e.target.id==='curSel'){ cur=e.target.value; store.set('cur',cur); render(); } });
   document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); document.getElementById('drawer').classList.remove('open'); } });
@@ -323,6 +327,6 @@ function boot(){
 }
 
 return { ill, D, I, t, tx, num, esc, money, priceOf, currency, store, pattern, STAR, prog, course, teacher, kid, book,
-  isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
+  isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, markAdded, cartBtnInner, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
   toast, modal, closeModal, render, boot, lang:()=>lang, L:()=>L, LOCALE:()=>LOCALE[L] };
 })();
