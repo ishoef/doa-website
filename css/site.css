@@ -38,7 +38,7 @@ html[lang=ar]{--f-body:"IBM Plex Sans Arabic",system-ui,sans-serif;--f-disp:"Ami
 
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--f-body);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--f-body);overflow-x:hidden;overflow-x:clip}
 html[lang=ar] body{font-size:17px;line-height:1.8}
 img{max-width:100%;display:block}
 svg[viewBox="0 0 24 24"]{width:1.25em;height:1.25em;flex:none}
@@ -1448,3 +1448,23 @@ html[dir=rtl] .rw-bk-art .cover{transform:rotate(3deg)}
 .ab-done{font-weight:700;color:var(--ok)}.ab-st small{color:var(--ink-2)}
 .ab-row.ok .ab-k{color:var(--ink-2)}
 @media (max-width:760px){.ab-row{grid-template-columns:1fr 1fr}.ab-row.head{display:none}.ab-row>span:nth-child(3)::before{content:"✕ "}.ab-st{grid-column:1/-1}.ab-warn{grid-template-columns:1fr}}
+
+/* v66 gems page on phones: nothing may push the page wider than the screen */
+.rw{overflow-x:hidden;overflow-x:clip}
+.rw-week li{overflow:hidden;min-width:0}
+.rw-week li small{overflow-wrap:anywhere;line-height:1.25}
+.rw-legend{display:none}
+@media (max-width:560px){
+  .rw-week{gap:3px}
+  .rw-week li{padding:8px 0;border-radius:10px}
+  .rw-week li span{font-size:11.5px}
+  .rw-week li b{width:28px;height:28px;font-size:15px}
+  .rw-week li small{display:none}
+  .rw-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+  .rw-legend li{display:flex;align-items:center;gap:6px}
+  .rw-legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .rw-bal,.rw-streak{grid-template-columns:auto minmax(0,1fr)}
+  .rw-disc .btn{justify-self:stretch;justify-content:center;white-space:normal}
+  .rw-earn li{grid-template-columns:30px minmax(0,1fr) auto;padding:10px 12px}
+  .rw-shop{grid-template-columns:1fr}
+}

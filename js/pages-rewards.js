@@ -74,6 +74,7 @@ P.rewards = () => {
 
     <h2 class="rw-h">${L(UI.wk)}</h2>
     <ol class="rw-week">${S.week.map(([d,s])=>`<li class="${s||'empty'}"><span>${esc(dayN(d))}</span><b aria-hidden="true">${s==='class'?'✓':s==='hw'?'✓':s==='leave'?'☂':s==='today'?'•':''}</b><small>${L(UI.st[s])}</small></li>`).join('')}</ol>
+    <ul class="rw-legend">${[['#1E7A4F',UI.st.class],['#1E7A4F',UI.st.hw],['#2E5A8A',UI.st.leave],['#D4AF5A',UI.st.today]].filter((x,i)=>i!==1).map(([c,n],i)=>`<li><i style="background:${c}"></i>${i===0?L(UI.st.class)+' / '+L(UI.st.hw):L(n)}</li>`).join('')}</ul>
 
     <div class="rw-cols">
       <div><h2 class="rw-h">${L(UI.earnH)}</h2>
