@@ -43,14 +43,73 @@ const HILLS = `<svg class="scene" viewBox="0 0 1440 260" preserveAspectRatio="no
 const kidCard = k => `<a class="kc" href="#kid-${k.id}" style="--kcol:${k.kc}"><div class="kt">${KIDART(k.ic)}<span class="age">${t('k_years',{x:num(k.age[0])+'–'+num(k.age[1])})}</span></div>
   <div class="kb"><h3>${esc(tx(k.t))}</h3><p>${esc(tx(k.s))}</p><div class="kf"><span>${k.f==='live'?t('f_live'):t('f_rec')} · ${t('lessons',{n:k.les})}</span><span>${money(k.bdt,k.usd)}</span></div></div></a>`;
 
+/* All 28 letters: [letter, name bn/ar/en, word with harakat, meaning bn/ar/en, picture] */
 const LETTERS = [
-  ['أ',['আলিফ','ألف','Alif'],'أَرْنَب',['খরগোশ','أرنب','rabbit']],['ب',['বা','باء','Ba'],'بَيْت',['ঘর','بيت','house']],
-  ['ت',['তা','تاء','Ta'],'تُفَّاح',['আপেল','تفاح','apple']],['ث',['ছা','ثاء','Tha'],'ثَعْلَب',['শিয়াল','ثعلب','fox']],
-  ['ج',['জীম','جيم','Jim'],'جَمَل',['উট','جمل','camel']],['ح',['হা','حاء','Ha'],'حِصَان',['ঘোড়া','حصان','horse']],
-  ['خ',['খা','خاء','Kha'],'خُبْز',['রুটি','خبز','bread']],['د',['দাল','دال','Dal'],'دُبّ',['ভালুক','دب','bear']],
-  ['ر',['রা','راء','Ra'],'رُمَّان',['ডালিম','رمان','pomegranate']],['ز',['যা','زاي','Zay'],'زَهْرَة',['ফুল','زهرة','flower']],
-  ['س',['সীন','سين','Sin'],'سَمَكَة',['মাছ','سمكة','fish']],['ش',['শীন','شين','Shin'],'شَمْس',['সূর্য','شمس','sun']]
+  ['أ',['আলিফ','ألف','Alif'],'أَرْنَب',['খরগোশ','أرنب','rabbit'],'🐇'],['ب',['বা','باء','Ba'],'بَيْت',['ঘর','بيت','house'],'🏠'],
+  ['ت',['তা','تاء','Ta'],'تُفَّاح',['আপেল','تفاح','apple'],'🍎'],['ث',['ছা','ثاء','Tha'],'ثَعْلَب',['শিয়াল','ثعلب','fox'],'🦊'],
+  ['ج',['জীম','جيم','Jim'],'جَمَل',['উট','جمل','camel'],'🐫'],['ح',['হা','حاء','Ḥa'],'حِصَان',['ঘোড়া','حصان','horse'],'🐎'],
+  ['خ',['খা','خاء','Kha'],'خُبْز',['রুটি','خبز','bread'],'🍞'],['د',['দাল','دال','Dal'],'دُبّ',['ভালুক','دب','bear'],'🐻'],
+  ['ذ',['যাল','ذال','Dhal'],'ذُرَة',['ভুট্টা','ذرة','corn'],'🌽'],['ر',['রা','راء','Ra'],'رِيشَة',['পালক','ريشة','feather'],'🪶'],
+  ['ز',['যা','زاي','Zay'],'زَهْرَة',['ফুল','زهرة','flower'],'🌸'],['س',['সীন','سين','Sin'],'سَمَكَة',['মাছ','سمكة','fish'],'🐟'],
+  ['ش',['শীন','شين','Shin'],'شَمْس',['সূর্য','شمس','sun'],'☀️'],['ص',['সোয়াদ','صاد','Ṣad'],'صَقْر',['বাজপাখি','صقر','falcon'],'🦅'],
+  ['ض',['দোয়াদ','ضاد','Ḍad'],'ضِفْدَع',['ব্যাঙ','ضفدع','frog'],'🐸'],['ط',['ত্বা','طاء','Ṭa'],'طَائِرَة',['বিমান','طائرة','airplane'],'✈️'],
+  ['ظ',['যোয়া','ظاء','Ẓa'],'ظَرْف',['খাম','ظرف','envelope'],'✉️'],['ع',['আইন','عين','ʿAyn'],'عِنَب',['আঙুর','عنب','grapes'],'🍇'],
+  ['غ',['গাইন','غين','Ghayn'],'غَيْمَة',['মেঘ','غيمة','cloud'],'☁️'],['ف',['ফা','فاء','Fa'],'فِيل',['হাতি','فيل','elephant'],'🐘'],
+  ['ق',['ক্বাফ','قاف','Qaf'],'قَمَر',['চাঁদ','قمر','moon'],'🌙'],['ك',['কাফ','كاف','Kaf'],'كِتَاب',['বই','كتاب','book'],'📖'],
+  ['ل',['লাম','لام','Lam'],'لَيْمُون',['লেবু','ليمون','lemon'],'🍋'],['م',['মীম','ميم','Mim'],'مَوْز',['কলা','موز','banana'],'🍌'],
+  ['ن',['নূন','نون','Nun'],'نَحْلَة',['মৌমাছি','نحلة','bee'],'🐝'],['ه',['হা','هاء','Ha'],'هَدِيَّة',['উপহার','هدية','gift'],'🎁'],
+  ['و',['ওয়াও','واو','Waw'],'وَرْدَة',['গোলাপ','وردة','rose'],'🌹'],['ي',['ইয়া','ياء','Ya'],'يَد',['হাত','يد','hand'],'✋']
 ];
+const KL_NOJOIN = 'اأدذرزو';
+const KL_UI = {
+  forms:['বর্ণটা শব্দে যেভাবে বসে','أشكال الحرف في الكلمة','How it looks in a word'],
+  f:[['একা','مفردًا','Alone'],['শুরুতে','في الأول','Start'],['মাঝে','في الوسط','Middle'],['শেষে','في الآخر','End']],
+  word:['এই বর্ণ দিয়ে শব্দ','كلمة بهذا الحرف','A word with this letter'],
+  hear:['শুনি','اسمع','Listen'], prev:['আগের বর্ণ','الحرف السابق','Previous letter'], next:['পরের বর্ণ','الحرف التالي','Next letter'],
+  close:['বন্ধ করো','إغلاق','Close'], noplay:['শব্দ চালানো গেল না, আবার চাপো','تعذّر تشغيل الصوت، اضغط مرة أخرى','The sound didn\'t play, tap again'],
+  of:['২৮টার মধ্যে','من ٢٨','of 28']
+};
+const KL_COL = [['#FFE7A3','#FFC94A'],['#CDEFFF','#5DBBF0'],['#FFD3C9','#FF7A62'],['#D9F5E8','#3FBF88']];
+const klForms = ch => { const x = ch==='أ'?'ا':ch, Z='\u200d'; return KL_NOJOIN.includes(ch) ? [x,x,Z+x,Z+x] : [x,x+Z,Z+x+Z,Z+x]; };
+function klCard(i){
+  const x = LETTERS[i], [bg,ac] = KL_COL[i%4], fm = klForms(x[0]), L = a => esc(tx(a));
+  return `<div class="klc" role="dialog" aria-modal="true" aria-label="${L(x[1])}" style="--kb:${bg};--ka:${ac}">
+    <button type="button" class="klc-x" data-klx aria-label="${L(KL_UI.close)}">×</button>
+    <div class="klc-top"><span class="klc-n">${num(i+1)} ${L(KL_UI.of)}</span>
+      <div class="klc-big" lang="ar" dir="rtl">${x[0]}</div><b class="klc-name">${L(x[1])}</b></div>
+    <div class="klc-word"><span class="klc-pic" aria-hidden="true">${x[4]}</span><div><small>${L(KL_UI.word)}</small><b lang="ar" dir="rtl">${esc(x[2])}</b>${A.lang()==='ar'?'':`<span>${L(x[3])}</span>`}</div></div>
+    <div class="klc-forms"><small>${L(KL_UI.forms)}</small><div dir="rtl">${KL_UI.f.map((f,j)=>`<span><b lang="ar">${fm[j]}</b><i>${L(f)}</i></span>`).join('')}</div></div>
+    <div class="klc-nav"><button type="button" class="k-btn white" data-klgo="${(i+27)%28}" aria-label="${L(KL_UI.prev)}">‹</button>
+      <button type="button" class="k-btn" data-klsay="${i}">🔊 ${L(KL_UI.hear)}</button>
+      <button type="button" class="k-btn white" data-klgo="${(i+1)%28}" aria-label="${L(KL_UI.next)}">›</button></div>
+  </div>`;
+}
+function klOpen(i){
+  let ov = document.getElementById('klov');
+  if(!ov){ ov = document.createElement('div'); ov.id='klov'; ov.className='klov'; document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      if(e.target===ov || e.target.closest('[data-klx]')) return klClose();
+      const g = e.target.closest('[data-klgo]'); if(g) return klOpen(+g.dataset.klgo);
+      const s = e.target.closest('[data-klsay]'); if(s) klSpeak(+s.dataset.klsay);
+    });
+    document.addEventListener('keydown', e => { if(!document.getElementById('klov')?.classList.contains('open')) return;
+      const cur = +ov.dataset.i, rtl = document.documentElement.dir==='rtl';
+      if(e.key==='Escape') klClose();
+      else if(e.key==='ArrowRight') klOpen((cur+(rtl?27:1))%28);
+      else if(e.key==='ArrowLeft') klOpen((cur+(rtl?1:27))%28);
+    });
+    window.addEventListener('hashchange', klClose);
+  }
+  ov.dataset.i = i; ov.innerHTML = klCard(i); ov.classList.add('open');
+  ov.querySelector('.klc').classList.add('pop'); ov.querySelector('[data-klsay]').focus({preventScroll:true});
+  document.querySelectorAll('.k-letters [data-l]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.l===i));
+}
+function klClose(){ const ov=document.getElementById('klov'); if(!ov||!ov.classList.contains('open')) return; ov.classList.remove('open'); ov.innerHTML='';
+  const b=document.querySelector(`.k-letters [data-l="${ov.dataset.i}"]`); b&&b.focus({preventScroll:true}); try{ klAudio && klAudio.pause(); }catch(_){} }
+let klAudio = null;
+function klSpeak(i){
+  try{ if(klAudio){ klAudio.pause(); } klAudio = new Audio(`audio/letters/l${String(i).padStart(2,'0')}.mp3`); klAudio.play().catch(()=>A.toast(tx(KL_UI.noplay))); }catch(_){ A.toast(tx(KL_UI.noplay)); }
+}
 
 let kAge = 'all';
 P.kidsland = () => ({ kids:true, title:'Kidsland', h:`<div class="k">
@@ -72,7 +131,7 @@ P.kidsland = () => ({ kids:true, title:'Kidsland', h:`<div class="k">
   </div></div></section>
   <section class="k-band"><div class="wrap" style="max-width:900px;text-align:center">
     <h2>${t('k_play')}</h2>
-    <div class="k-letters" style="margin-block-start:24px">${LETTERS.map((l,i)=>`<button type="button" data-l="${i}" aria-label="${esc(tx(l[1]))}">${l[0]}</button>`).join('')}</div>
+    <div class="k-letters" style="margin-block-start:24px">${LETTERS.map((l,i)=>`<button type="button" data-l="${i}" aria-label="${esc(tx(l[1]))}" aria-pressed="false">${l[0]}</button>`).join('')}</div>
     <div class="k-say" id="ksay" aria-live="polite">${t('k_tap')}</div></div></section>
   <section class="k-band mint" id="kparents"><div class="wrap"><div class="k-parent">
     <div><h2>${t('k_par_t')}</h2><p class="lead" style="margin-block:14px 22px">${t('k_par_d')}</p>
@@ -91,8 +150,7 @@ P.kidsland = () => ({ kids:true, title:'Kidsland', h:`<div class="k">
     };
     m.addEventListener('click', e => {
       const b=e.target.closest('[data-age]'); if(b){ kAge=b.dataset.age; draw(); }
-      const l=e.target.closest('[data-l]'); if(l){ const x=LETTERS[+l.dataset.l];
-        m.querySelector('#ksay').innerHTML = `<span class="ar">${x[0]} · ${esc(x[2])}</span>${esc(tx(x[1]))} — ${esc(tx(x[3]))}`; }
+      const l=e.target.closest('[data-l]'); if(l) klOpen(+l.dataset.l);
       if(e.target.closest('[data-kidadm]')) A.preset({who:'child'});
       const a=e.target.closest('a[href="#kgrid"],a[href="#kparents"]'); if(a){ e.preventDefault(); m.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'}); }
     });
@@ -266,7 +324,7 @@ P.tutors = () => { const zones = [...new Set([APP.myTz(), APP.tz(), ...(APP.ZONE
       if(!TB.dayPicked && !sl.some(x=>!x.busy)){ for(let i=0;i<days.length;i++){ const c=slotsFor(days[i]); if(c.some(x=>!x.busy)){ TB.day=i; sl=c; break; } } m.querySelectorAll('[data-td]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.td===TB.day)); }
       if(TB.slotT!=null && !sl.some(x=>x.ms===TB.slotT && !x.busy)) TB.slotT=null;
       m.querySelector('#ttimeLbl').textContent = `${t('t_time')} · ${zoneName(bz())}`;
-      m.querySelector('#tslots').innerHTML = sl.length ? sl.map(x=>`<button type="button" data-tt="${x.ms}" aria-pressed="${x.ms===TB.slotT}" ${x.busy?'disabled':''} title="${esc(t('t_tutor_time',{x:x.tlabel}))}">${esc(x.label)}</button>`).join('') : `<p class="small muted" style="grid-column:1/-1;margin:0">${t('t_no_slots')}</p>`;
+      m.querySelector('#tslots').innerHTML = sl.length ? sl.map(x=>`<button type="button" data-tt="${x.ms}" aria-pressed="${x.ms===TB.slotT}" ${x.busy?'disabled':''} title="${esc(t('t_tutor_time',{x:x.tlabel}))}">${esc(x.label)}</button>`).join('') : `<p class="noslot" role="status">${I.info}<span>${t('t_no_slots')}</span></p>`;
       const cur = sl.find(x=>x.ms===TB.slotT);
       const reg = TB.mode==='reg';
       m.querySelector('#tregBox').hidden = !reg;
@@ -502,7 +560,7 @@ P.teacher = id => {
   const order = A.lang()==='en' ? [0,1,2,3,4,5,6] : [6,0,1,2,3,4,5];
   const dname = d => new Intl.DateTimeFormat(A.LOCALE(),{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,0,4+d,12)));
   const hh = h => new Intl.DateTimeFormat(A.LOCALE(),{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(Date.UTC(2026,0,4,Math.floor(h),Math.round((h%1)*60))));
-  const rows = order.map(d=>{ const r = av.week[d]||[]; return `<li class="${r.length?'':'off'}"><b>${esc(dname(d))}</b><span>${r.length ? r.map(([s,e])=>`<span dir="ltr">${hh(s)} – ${hh(e%24)}</span>`).join(', ') : L(['ছুটি','لا مواعيد','Not available'])}</span></li>`; }).join('');
+  const rows = order.map(d=>{ const r = av.week[d]||[]; return `<li class="${r.length?'':'off'}"><b>${esc(dname(d))}</b><span>${r.length ? r.map(([s,e])=>`<span dir="ltr">${hh(s)} – ${hh(e%24)}</span>`).join(', ') : `<span class="offtag">${L(['এই দিন ফাঁকা সময় নেই','لا وقت متاح','No free time'])}</span>`}</span></li>`; }).join('');
   const others = D.TEACHERS.filter(o=>o.id!==x.id).slice(0,4);
   const waText = tx(['আসসালামু আলাইকুম, আমি ','السلام عليكم، لديّ سؤال عن ','Assalamu alaikum, I have a question about ']) + tx(x.name) + tx(['-এর ক্লাস সম্পর্কে জানতে চাই।','.','\'s classes.']);
   return { title: tx(x.name), h: `

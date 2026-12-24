@@ -1286,3 +1286,49 @@ body.kids .top .lang button[aria-pressed=true]{background:var(--k-ink);color:#ff
 .ab-depts li:hover{border-color:var(--brand-ink)}
 .ab-dgo{font-size:18px;line-height:1}[dir=rtl] .ab-dgo{transform:scaleX(-1)}
 @media (max-width:760px){.dp-two{grid-template-columns:1fr}.dp-join{margin-block-start:8px}}
+
+/* v56 clear "no free time" messages */
+.noslot{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:light-dark(#FFF6E5,#3A2E17);border:1.5px solid light-dark(#E2B867,#8A6A2E);color:var(--ink);font-size:16px;font-weight:600;line-height:1.6}
+.noslot svg{flex:none;width:22px;height:22px;margin-block-start:1px;color:light-dark(#9A6B12,#E9C277)}
+.tweek li.off{color:var(--ink)}.tweek li.off b{font-weight:600}
+.offtag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:light-dark(#F1EDE4,#2C2A26);color:light-dark(#6B5A3C,#D9CBB0);border:1px solid light-dark(#DCD3C1,#4A443A)}
+
+/* v57 Kidsland: all 28 letters, a card for each letter */
+.k-letters button[aria-pressed=true]{outline:4px solid var(--k-coral);outline-offset:3px}
+.klov{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:16px;background:rgba(21,49,81,.55);backdrop-filter:blur(3px);color-scheme:light}
+.klov.open{display:grid}
+.klc{--K:#153151;position:relative;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#FFF8EA;border:4px solid var(--K);border-radius:32px;box-shadow:0 10px 0 var(--K);color:var(--K);text-align:center;font-family:inherit}
+.klc.pop{animation:klpop .42s cubic-bezier(.2,1.4,.5,1)}
+@keyframes klpop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.klc.pop{animation:none}}
+.klc-x{position:absolute;inset-block-start:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:3px solid var(--K);background:#fff;color:var(--K);font-size:28px;line-height:1;cursor:pointer;z-index:2}
+.klc-top{background:var(--kb);border-block-end:4px solid var(--K);border-radius:28px 28px 0 0;padding:22px 16px 18px;position:relative;overflow:hidden}
+.klc-top::before,.klc-top::after{content:"";position:absolute;border-radius:50%;background:var(--ka);opacity:.35}
+.klc-top::before{width:120px;height:120px;inset-block-start:-40px;inset-inline-start:-30px}
+.klc-top::after{width:70px;height:70px;inset-block-end:-20px;inset-inline-end:20px}
+.klc-n{position:relative;display:inline-block;background:#fff;border:2px solid var(--K);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.klc-big{position:relative;font-family:"Amiri",serif;font-size:clamp(110px,30vw,150px);line-height:1.15;font-weight:700;color:var(--K);text-shadow:4px 4px 0 #fff}
+.klc-name{position:relative;display:block;font-size:26px;font-weight:800}
+.klc-word{display:flex;align-items:center;gap:14px;margin:16px 16px 0;padding:12px 16px;background:#fff;border:3px solid var(--K);border-radius:22px;text-align:start}
+.klc-pic{font-size:56px;line-height:1;flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:18px;background:var(--kb)}
+.klc-word small,.klc-forms small{display:block;font-size:13px;font-weight:700;color:#3D5874}
+.klc-word b{display:block;font-family:"Amiri",serif;font-size:36px;line-height:1.3}
+.klc-word span{font-size:19px;font-weight:700}
+.klc-forms{margin:14px 16px 0}
+.klc-forms>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-block-start:8px}
+.klc-forms span{background:#fff;border:2px solid var(--K);border-radius:16px;padding:6px 2px 4px;display:grid}
+.klc-forms span b{font-family:"Amiri",serif;font-size:34px;line-height:1.35}
+.klc-forms span i{font-style:normal;font-size:12px;font-weight:700;color:#3D5874}
+.klc-forms span:nth-child(odd){background:var(--kb)}
+.klc-nav{display:flex;gap:10px;justify-content:center;align-items:center;padding:16px 16px 20px}
+.klc-nav .k-btn{min-height:48px}
+.klc-nav [data-klgo]{width:52px;padding:0;justify-content:center;font-size:28px}
+[dir=rtl] .klc-nav [data-klgo]{transform:scaleX(-1)}
+
+/* v59 letter card: same row layout, picture bigger, word fills the rest and sits in the middle */
+.klc-word{gap:16px;padding:14px 18px}
+.klc-word>div{flex:1;min-width:0;display:grid;justify-items:center;text-align:center;gap:2px}
+.klc-pic{width:104px;height:104px;font-size:72px;border-radius:24px;border:3px solid var(--K);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.klc-word b{font-size:40px}
+.klc-word span{font-size:21px}
+@media (max-width:380px){.klc-pic{width:86px;height:86px;font-size:58px}.klc-word b{font-size:34px}}
