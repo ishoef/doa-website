@@ -9,15 +9,15 @@
   --khaki:#94815F;
   --sand:#D8C79F;
   --gold:#D4AF5A;
-  --bg:light-dark(#F6F3EC,#111A25);
-  --paper:light-dark(#EFE9DC,#16212E);
-  --card:light-dark(#FFFFFF,#1A2633);
-  --ink:light-dark(#1B2B3E,#E4E8ED);
-  --ink-2:light-dark(#5F6873,#A3ADB9);
-  --line:light-dark(#E2D6BD,#2A3747);
-  --brand-ink:light-dark(#153151,#DDE4EC);
-  --kh-ink:light-dark(#7A6644,#C9B48C);
-  --ok:light-dark(#1E7A4F,#6FD3A1);
+  --bg:#F6F3EC;
+  --paper:#EFE9DC;
+  --card:#FFFFFF;
+  --ink:#1B2B3E;
+  --ink-2:#5F6873;
+  --line:#E2D6BD;
+  --brand-ink:#153151;
+  --kh-ink:#7A6644;
+  --ok:#1E7A4F;
   --live:#D9473B;
   --r-lg:22px;--r:14px;--r-sm:10px;
   --shadow:0 1px 2px rgba(16,35,58,.06),0 8px 24px -12px rgba(16,35,58,.18);
@@ -27,6 +27,9 @@
   --wrap:1680px;
   --gut:clamp(16px,4vw,72px);
 }
+/* light-dark() where the browser has it; plain colours for older phone browsers */
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#F6F3EC,#111A25);--paper:light-dark(#EFE9DC,#16212E);--card:light-dark(#FFFFFF,#1A2633);--ink:light-dark(#1B2B3E,#E4E8ED);--ink-2:light-dark(#5F6873,#A3ADB9);--line:light-dark(#E2D6BD,#2A3747);--brand-ink:light-dark(#153151,#DDE4EC);--kh-ink:light-dark(#7A6644,#C9B48C);--ok:light-dark(#1E7A4F,#6FD3A1);}}
+@supports not (color:light-dark(#000,#fff)){:root[data-theme=dark]{--bg:#111A25;--paper:#16212E;--card:#1A2633;--ink:#E4E8ED;--ink-2:#A3ADB9;--line:#2A3747;--brand-ink:#DDE4EC;--kh-ink:#C9B48C;--ok:#6FD3A1;}}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light}
@@ -1264,7 +1267,7 @@ body.kids .top .lang button[aria-pressed=true]{background:var(--k-ink);color:#ff
 .dp-flow li::before{content:counter(dpf);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font-size:14px}
 .dp-phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .dp-phases li{position:relative;padding:18px;border-radius:var(--r);background:color-mix(in srgb,var(--pc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--pc) 25%,var(--line))}
-.dp-phases b{display:block;color:light-dark(var(--pc),color-mix(in srgb,var(--pc) 40%,#fff));font-size:15px;margin-block-end:6px}
+.dp-phases b{display:block;color:var(--pc);color:light-dark(var(--pc),color-mix(in srgb,var(--pc) 40%,#fff));font-size:15px;margin-block-end:6px}
 .dp-phases p{margin:0;color:var(--ink);line-height:1.7}
 .dp-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);align-items:start}
 .dp-two ul.ticks{font-size:16px;color:var(--ink)}
@@ -1278,7 +1281,7 @@ body.kids .top .lang button[aria-pressed=true]{background:var(--k-ink);color:#ff
 .dp-join .btn.on-dark{border-color:rgba(255,255,255,.4);color:#fff}
 .dp-others>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .dp-others a{display:grid;gap:4px;text-decoration:none;padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--pc);color:var(--ink)}
-.dp-others a span{font-family:var(--f-ar);font-size:24px;color:light-dark(var(--pc),color-mix(in srgb,var(--pc) 40%,#fff));line-height:1.2}
+.dp-others a span{font-family:var(--f-ar);font-size:24px;color:var(--pc);color:light-dark(var(--pc),color-mix(in srgb,var(--pc) 40%,#fff));line-height:1.2}
 .dp-others a b{font-size:17px}.dp-others a small{color:var(--ink-2);font-size:14px;line-height:1.6}
 .dp-others a:hover,.dp-others a:focus-visible{border-color:var(--pc)}
 .ab-depts a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
@@ -1288,10 +1291,10 @@ body.kids .top .lang button[aria-pressed=true]{background:var(--k-ink);color:#ff
 @media (max-width:760px){.dp-two{grid-template-columns:1fr}.dp-join{margin-block-start:8px}}
 
 /* v56 clear "no free time" messages */
-.noslot{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:light-dark(#FFF6E5,#3A2E17);border:1.5px solid light-dark(#E2B867,#8A6A2E);color:var(--ink);font-size:16px;font-weight:600;line-height:1.6}
-.noslot svg{flex:none;width:22px;height:22px;margin-block-start:1px;color:light-dark(#9A6B12,#E9C277)}
+.noslot{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:#FFF6E5;background:light-dark(#FFF6E5,#3A2E17);border:1.5px solid #E2B867;border:1.5px solid light-dark(#E2B867,#8A6A2E);color:var(--ink);font-size:16px;font-weight:600;line-height:1.6}
+.noslot svg{flex:none;width:22px;height:22px;margin-block-start:1px;color:#9A6B12;color:light-dark(#9A6B12,#E9C277)}
 .tweek li.off{color:var(--ink)}.tweek li.off b{font-weight:600}
-.offtag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:light-dark(#F1EDE4,#2C2A26);color:light-dark(#6B5A3C,#D9CBB0);border:1px solid light-dark(#DCD3C1,#4A443A)}
+.offtag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:#F1EDE4;background:light-dark(#F1EDE4,#2C2A26);color:#6B5A3C;color:light-dark(#6B5A3C,#D9CBB0);border:1px solid #DCD3C1;border:1px solid light-dark(#DCD3C1,#4A443A)}
 
 /* v57 Kidsland: all 28 letters, a card for each letter */
 .k-letters button[aria-pressed=true]{outline:4px solid var(--k-coral);outline-offset:3px}
