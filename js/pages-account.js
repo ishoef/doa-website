@@ -39,6 +39,7 @@ P.profile = () => {
           <div class="agenda">${[[A.course('arabic-level-2'),'paid'],[A.course('tajwid-recitation'),'due'],[A.book('daily-5-arabic-words'),'paid']].map(([o,s])=>`<div><span style="flex:1">${esc(tx(o.t))}</span><span class="price" style="font-size:15px">${money(o.bdt,o.usd)}</span><span class="chip" style="color:${s==='paid'?'var(--ok)':'var(--live)'}">${t(s)}</span></div>`).join('')}</div></div>
       </div>
       <div class="col">
+        <a class="card rw-mini" href="#rewards"><span aria-hidden="true">💎</span><div><b>${num(A.REWARDS?A.REWARDS.gems():0)}</b><small>${esc(tx(['আমার জেম · ৪ সপ্তাহ নিয়মিত 🔥','جواهري · ٤ أسابيع متتالية 🔥','My gems · 4 weeks in a row 🔥']))}</small></div><em>${esc(tx(['দেখো','عرض','Open']))}</em></a>
         <div class="card"><div class="card-head"><h3>${t('this_week')}</h3><span class="small muted">${esc(APP.tz())}</span></div>
           <div class="agenda">${week.map(x=>`<div><time>${esc(x.time)}</time><span>${esc(tx(x.c.t))}<small>${esc(APP.wdayName(x.d))}</small></span></div>`).join('')}</div></div>
         <div class="card"><div class="card-head"><h3>${t('certs')}</h3><a class="link small" href="#verify">${t('verify')}</a></div>
