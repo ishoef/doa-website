@@ -9,7 +9,10 @@ const store = {
 };
 let lang = store.get('lang','bn'); if(!LANGS.includes(lang)) lang='bn';
 let L = LANGS.indexOf(lang);
-let theme = store.get('theme2','light'); if(theme!=='dark') theme='light';
+/* theme mode: 'light' | 'dark' | 'auto' (follow the device). Only 'auto' looks at the device setting. */
+let mode = store.get('theme2','light'); if(!['light','dark','auto'].includes(mode)) mode='light';
+const devDark = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+let theme = mode==='auto' ? (devDark()?'dark':'light') : mode;
 let cur = store.get('cur', null);
 
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,16 +195,17 @@ function closeModal(){ document.getElementById('modal').classList.remove('open')
 
 /* ---------- theme ---------- */
 function applyTheme(){
+  theme = mode==='auto' ? (devDark()?'dark':'light') : mode;
   const r=document.documentElement;
-  r.setAttribute('data-theme',theme); r.style.colorScheme = theme;
-  const next = theme==='dark' ? 'light' : 'dark';
+  r.setAttribute('data-theme',theme); r.setAttribute('data-theme-mode',mode); r.style.colorScheme = theme;
+  const label = t('th_'+mode), nextL = t('th_'+({light:'dark',dark:'auto',auto:'light'})[mode]);
   const b=document.getElementById('themeBtn');
-  if(b){ b.innerHTML = theme==='dark' ? I.sun : I.moon; b.title=t('th_'+next); b.setAttribute('aria-label',b.title); }
-  const b2=document.getElementById('themeBtn2'); if(b2) b2.textContent = t('th_'+next);
+  if(b){ b.innerHTML = mode==='auto' ? I.auto : theme==='dark' ? I.moon : I.sun; b.title = `${t('theme')}: ${label} · ${nextL}`; b.setAttribute('aria-label', b.title); }
+  const b2=document.getElementById('themeBtn2'); if(b2) b2.textContent = `${t('theme')}: ${label}`;
   const dark = theme==='dark';
   const mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.content = document.body.classList.contains('kids') ? '#8FD8F7' : (dark?'#0A1828':'#153151');
 }
-function cycleTheme(){ theme = theme==='dark'?'light':'dark'; store.set('theme2',theme); applyTheme(); toast(t('th_'+theme)); }
+function cycleTheme(){ mode = ({light:'dark',dark:'auto',auto:'light'})[mode]; store.set('theme2',mode); applyTheme(); toast(t('th_'+mode)); }
 
 /* ---------- language ---------- */
 function setLang(l){
@@ -319,7 +323,7 @@ function boot(){
   });
   document.addEventListener('change', e => { if(e.target.id==='curSel'){ cur=e.target.value; store.set('cur',cur); render(); } });
   document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); document.getElementById('drawer').classList.remove('open'); } });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if(mode==='auto') applyTheme(); });
   addEventListener('hashchange', render);
   addEventListener('claude:export', e => {
     try{ e.detail.setRows('#app', D.COURSES.map(c=>({Course:tx(c.t), Program:tx(prog(c.p).name), Format:c.f==='live'?t('f_live'):t('f_rec'), Months:c.m, Price:money(c.bdt,c.usd)}))); }catch(_){}

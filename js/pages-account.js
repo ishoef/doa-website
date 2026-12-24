@@ -23,6 +23,7 @@ P.profile = () => {
   </div></section>
   <section class="band" style="padding-block-start:28px"><div class="wrap">
     <div class="notice" style="margin-block-end:22px">${I.info}<span>${t('sample_student')}</span></div>
+    <a class="ab-banner" href="#absence"><span aria-hidden="true">⚠️</span><span><b>${esc(tx(['তুমি টানা ৩টা ক্লাসে আসোনি','غبتَ عن ٣ حصص متتالية','You have missed 3 classes in a row']))}</b>${esc(tx(['আরবি লেভেল ২। পরের ক্লাস শনিবার রাত ৯টায়।','العربية المستوى ٢. الحصة القادمة السبت ٩ مساءً.','Arabic Level 2. The next class is Saturday at 9 pm.']))}</span><em>${esc(tx(['দেখো','عرض','Open']))}</em></a>
     <div class="pf">
       <div class="col">
         ${next?`<div class="card next-class"><span class="small" style="color:#AFBDCD">${t('next_class')}</span><h3>${esc(tx(live[0].c.t))}</h3>
