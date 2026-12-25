@@ -32,7 +32,8 @@ function progCard(p){
 window.APP.progCard = progCard;
 
 P.home = () => {
-  const feat = ['arabic-level-1','arabic-level-2','tajwid-recitation','faith-modern-world'].map(A.course);
+  const fl = D.COURSES.filter(c=>c.feat); /* the manager can choose the home page courses with feat:true */
+  const feat = (fl.length ? fl.slice(0,4) : ['arabic-level-1','arabic-level-2','tajwid-recitation','faith-modern-world'].map(A.course).filter(Boolean));
   const kidsPeek = D.KIDS.slice(0,3);
   const proj = D.PROJECTS[0];
   return { h:`

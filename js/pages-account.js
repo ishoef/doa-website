@@ -3,10 +3,26 @@
 const A = APP, {D,I,t,tx,num,esc,money} = A;
 const P = window.PAGE;
 const S = D.STUDENT;
+const AU = window.DOA_AUTH || { on:false, user:()=>null };
+/* account messages, one per error code from auth.js */
+const AM = {
+  wrong:['ইমেইল বা পাসওয়ার্ড মেলেনি।','البريد أو كلمة المرور غير صحيحة.','The email or password is not right.'],
+  unconfirmed:['ইমেইলটা এখনো নিশ্চিত করা হয়নি। ইনবক্সে আমাদের পাঠানো লিংকে চাপুন।','لم يُؤكَّد البريد بعد. اضغط الرابط الذي أرسلناه إليك.','This email is not confirmed yet. Click the link we sent to your inbox.'],
+  exists:['এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন বা পাসওয়ার্ড রিসেট করুন।','يوجد حساب بهذا البريد. سجّل الدخول أو استعد كلمة المرور.','An account already uses this email. Log in or reset the password.'],
+  weak:['পাসওয়ার্ডে কমপক্ষে ৮ অক্ষর আর একটা সংখ্যা দিন।','اجعلها ٨ أحرف على الأقل مع رقم.','Use at least 8 characters and a number.'],
+  same:['নতুন পাসওয়ার্ড আগেরটা থেকে আলাদা দিন।','اختر كلمة مرور مختلفة عن السابقة.','Choose a password different from the old one.'],
+  rate:['অল্প সময়ে অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।','محاولات كثيرة. أعد المحاولة بعد قليل.','Too many tries in a short time. Please try again in a little while.'],
+  expired:['লিংকের মেয়াদ শেষ। আবার রিসেট লিংক চান।','انتهت صلاحية الرابط. اطلب رابطًا جديدًا.','This link has expired. Ask for a new reset link.'],
+  network:['ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।','تعذّر الاتصال بالإنترنت. أعد المحاولة.','Could not connect. Check the internet and try again.'],
+  off:['লগইন সার্ভার এখনো যুক্ত হয়নি।','لم يُربط خادم الدخول بعد.','The login server is not connected yet.'],
+  other:['কিছু একটা ঠিকমতো হয়নি। আবার চেষ্টা করুন।','حدث خطأ. أعد المحاولة.','Something went wrong. Please try again.']
+};
+const amsg = e => tx(AM[(e&&e.code)||'other'] || AM.other);
+const pwOk = v => v.length>=8 && /\d/.test(v);
 
 /* ---- Profile ---- */
 P.profile = () => {
-  const enrolled = S.enrolled.map(e=>({...e, c:A.course(e.c)}));
+  const enrolled = S.enrolled.map(e=>({...e, c:A.course(e.c)})).filter(e=>e.c);
   const live = enrolled.filter(e=>e.c.sched);
   const next = live[0] ? APP.classTimes(live[0].c)[0] : null;
   const week = live.flatMap(e=>APP.classTimes(e.c).map(x=>({...x,c:e.c}))).sort((a,b)=>a.d-b.d);
@@ -22,7 +38,12 @@ P.profile = () => {
       <div><b>${num(S.streak)}</b><span>${t('streak')}</span></div><div><b>${num(S.hours)}</b><span>${t('hours')}</span></div></div>
   </div></section>
   <section class="band" style="padding-block-start:28px"><div class="wrap">
-    <div class="notice" style="margin-block-end:22px">${I.info}<span>${t('sample_student')}</span></div>
+    ${AU.user() ? `<div class="card acct" id="acct"><div class="acct-h"><span class="ava">${esc(((AU.user().user_metadata||{}).full_name||AU.user().email||'?').trim().slice(0,1).toUpperCase())}</span>
+      <div><b id="acName">${esc((AU.user().user_metadata||{}).full_name||'')}</b><small dir="ltr">${esc(AU.user().email||'')}</small></div>
+      <button class="btn ghost sm" type="button" id="acOut">${t('logout')}</button></div>
+      <div class="acct-f" id="acInfo"></div>
+      <p class="small muted" style="margin:0">${esc(tx(['আপনার অ্যাকাউন্ট চালু। নিচের কোর্স, জেম আর সার্টিফিকেট এখনো নমুনা, ভর্তির পর আপনার নিজেরগুলো দেখাবে।','حسابك يعمل. الدورات والجواهر والشهادات أدناه نموذج حتى تلتحق.','Your account works. The courses, gems and certificates below are still a sample until you enrol.']))}</p></div>`
+      : `<div class="notice" style="margin-block-end:22px">${I.info}<span>${t('sample_student')}</span></div>`}
     <a class="ab-banner" href="#absence"><span aria-hidden="true">⚠️</span><span><b>${esc(tx(['তুমি টানা ৩টা ক্লাসে আসোনি','غبتَ عن ٣ حصص متتالية','You have missed 3 classes in a row']))}</b>${esc(tx(['আরবি লেভেল ২। পরের ক্লাস শনিবার রাত ৯টায়।','العربية المستوى ٢. الحصة القادمة السبت ٩ مساءً.','Arabic Level 2. The next class is Saturday at 9 pm.']))}</span><em>${esc(tx(['দেখো','عرض','Open']))}</em></a>
     <div class="pf">
       <div class="col">
@@ -33,25 +54,34 @@ P.profile = () => {
           ${enrolled.map(e=>`<div class="prog-row"><span class="sq" style="--pc:${A.prog(e.c.p).pc}">${esc(e.c.w.replace(/^ال/,'').slice(0,1))}</span>
             <div><b>${esc(tx(e.c.t))}</b><small>${esc(tx(A.prog(e.c.p).short))} · ${t('done_pct',{n:e.p})}</small><div class="bar"><i style="width:${e.p}%"></i></div></div>
             <a class="btn sm" href="#learn-${e.c.id}">${t('cont')}</a></div>`).join('')}
-          ${S.done.map(d=>{ const c=A.course(d.c); return `<div class="prog-row"><span class="sq" style="--pc:${A.prog(c.p).pc}">${esc(c.w.replace(/^ال/,'').slice(0,1))}</span><div><b>${esc(tx(c.t))}</b><small>${t('completed')} · ${t('score',{n:d.score})}</small></div><span class="ring" style="--p:100"><span>${I.check.replace('<svg','<svg style="width:18px;height:18px;color:var(--ok)"')}</span></span></div>`; }).join('')}
+          ${S.done.filter(d=>A.course(d.c)).map(d=>{ const c=A.course(d.c); return `<div class="prog-row"><span class="sq" style="--pc:${A.prog(c.p).pc}">${esc(c.w.replace(/^ال/,'').slice(0,1))}</span><div><b>${esc(tx(c.t))}</b><small>${t('completed')} · ${t('score',{n:d.score})}</small></div><span class="ring" style="--p:100"><span>${I.check.replace('<svg','<svg style="width:18px;height:18px;color:var(--ok)"')}</span></span></div>`; }).join('')}
         </div>
         <div class="card"><div class="card-head"><h3>${t('activity')}</h3><span class="small muted">${t('streak')}: ${num(S.streak)}</span></div><div class="heat" style="grid-auto-flow:column;grid-template-rows:repeat(7,auto)">${heat}</div></div>
         <div class="card"><div class="card-head"><h3>${t('orders')}</h3></div>
-          <div class="agenda">${[[A.course('arabic-level-2'),'paid'],[A.course('tajwid-recitation'),'due'],[A.book('daily-5-arabic-words'),'paid']].map(([o,s])=>`<div><span style="flex:1">${esc(tx(o.t))}</span><span class="price" style="font-size:15px">${money(o.bdt,o.usd)}</span><span class="chip" style="color:${s==='paid'?'var(--ok)':'var(--live)'}">${t(s)}</span></div>`).join('')}</div></div>
+          <div class="agenda">${[[A.course('arabic-level-2'),'paid'],[A.course('tajwid-recitation'),'due'],[A.book('daily-5-arabic-words'),'paid']].filter(x=>x[0]).map(([o,s])=>`<div><span style="flex:1">${esc(tx(o.t))}</span><span class="price" style="font-size:15px">${money(o.bdt,o.usd)}</span><span class="chip" style="color:${s==='paid'?'var(--ok)':'var(--live)'}">${t(s)}</span></div>`).join('')}</div></div>
       </div>
       <div class="col">
         <a class="card rw-mini" href="#rewards"><span aria-hidden="true">💎</span><div><b>${num(A.REWARDS?A.REWARDS.gems():0)}</b><small>${esc(tx(['আমার জেম · ৪ সপ্তাহ নিয়মিত 🔥','جواهري · ٤ أسابيع متتالية 🔥','My gems · 4 weeks in a row 🔥']))}</small></div><em>${esc(tx(['দেখো','عرض','Open']))}</em></a>
         <div class="card"><div class="card-head"><h3>${t('this_week')}</h3><span class="small muted">${esc(APP.tz())}</span></div>
           <div class="agenda">${week.map(x=>`<div><time>${esc(x.time)}</time><span>${esc(tx(x.c.t))}<small>${esc(APP.wdayName(x.d))}</small></span></div>`).join('')}</div></div>
         <div class="card"><div class="card-head"><h3>${t('certs')}</h3><a class="link small" href="#verify">${t('verify')}</a></div>
-          ${S.done.map(d=>{ const c=A.course(d.c); return `<div class="cert"><span class="seal">${I.award}</span><div><b>${esc(tx(c.t))}</b><small dir="ltr">${esc(d.no)}</small></div><button class="btn ghost sm" type="button" data-soon>${t('download')}</button></div>`; }).join('')}</div>
+          ${S.done.filter(d=>A.course(d.c)).map(d=>{ const c=A.course(d.c); return `<div class="cert"><span class="seal">${I.award}</span><div><b>${esc(tx(c.t))}</b><small dir="ltr">${esc(d.no)}</small></div><button class="btn ghost sm" type="button" data-soon>${t('download')}</button></div>`; }).join('')}</div>
         <div class="card"><div class="card-head"><h3>${t('badges')}</h3></div><div class="badges">${badges.map(([k,ic,on])=>`<div class="${on?'':'off'}">${I[ic]}<span>${t(k)}</span></div>`).join('')}</div></div>
         <div class="card"><div class="card-head"><h3>${t('my_books')}</h3><a class="link small" href="#store">${t('store')}</a></div>
           ${['daily-5-arabic-words','masnun-duas'].map(id=>{ const b=A.book(id); return `<div class="line" style="padding-block:10px"><span class="mini" style="--bc:${b.bc};width:42px;height:58px"></span><div class="info"><b>${esc(tx(b.t))}</b><span>${t('ebook')}</span></div><button class="btn ghost sm" type="button" data-soon>${t('read')}</button></div>`; }).join('')}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" data-soon>${t('edit_profile')}</button><a class="btn ghost" href="#login">${t('logout')}</a></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" data-soon>${t('edit_profile')}</button>${AU.user()?`<button class="btn ghost" type="button" id="acOut2">${t('logout')}</button>`:`<a class="btn ghost" href="#login">${t('login')}</a>`}</div>
       </div>
     </div></div></section>`,
-  on(m){ m.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>A.toast(t('soon')))); } };
+  on(m){ m.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>A.toast(t('soon'))));
+    const out = async () => { await AU.signOut(); A.toast(tx(['লগ আউট হয়েছে।','تم تسجيل الخروج.','You are logged out.'])); location.hash = '#login'; };
+    ['#acOut','#acOut2'].forEach(id=>{ const b = m.querySelector(id); if(b) b.addEventListener('click', out); });
+    if(AU.link && AU.link.type && AU.link.type!=='recovery'){ A.toast(tx(['স্বাগতম! আপনার ইমেইল নিশ্চিত হয়েছে।','أهلًا بك! تم تأكيد بريدك.','Welcome! Your email is confirmed.'])); AU.link = null; }
+    if(AU.user()) AU.profile().then(pr => { const box = m.querySelector('#acInfo'); if(!pr || !box) return;
+      if(pr.full_name) m.querySelector('#acName').textContent = pr.full_name;
+      const G = { m:['পুরুষ (ভাই)','ذكر (أخ)','Male (brother)'], f:['নারী (বোন)','أنثى (أخت)','Female (sister)'] }, R = { student:['শিক্ষার্থী','طالب','Student'], teacher:['শিক্ষক','معلّم','Teacher'], admin:['অ্যাডমিন','مشرف','Admin'] };
+      const row = (k,v) => v ? `<div><span>${esc(tx(k))}</span><b>${esc(v)}</b></div>` : '';
+      box.innerHTML = row(['পুরুষ / নারী','ذكر / أنثى','Male / female'], pr.gender && tx(G[pr.gender])) + row(['জন্ম তারিখ','تاريخ الميلاد','Date of birth'], pr.birth_date && new Date(pr.birth_date+'T00:00:00').toLocaleDateString(A.LOCALE(),{day:'numeric',month:'long',year:'numeric'})) + row(['ভূমিকা','الدور','Role'], tx(R[pr.role]||R.student)); });
+  } };
 };
 
 /* ---- Login ---- */
@@ -62,7 +92,7 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
   <div class="box"><form id="lform" novalidate>
     <img src="img/mark.png" alt="" width="70" height="88" style="width:70px;height:auto">
     <div class="tabs" role="tablist" style="margin:0">${[['in','login'],['new','l_new']].map(([v,k])=>`<button type="button" role="tab" data-lt="${v}" aria-selected="${lTab===v}">${t(k)}</button>`).join('')}</div>
-    <div class="field" data-new ${lTab==='new'?'':'hidden'}><label for="lname">${t('a_name')}</label><input id="lname" autocomplete="name"></div>
+    <div class="field" data-new ${lTab==='new'?'':'hidden'}><label for="lname">${t('a_name')} *</label><input id="lname" autocomplete="name"><span class="lg-err" id="lnErr" role="alert" hidden>${esc(tx(['নাম লিখুন।','اكتب اسمك.','Please enter your name.']))}</span></div>
     <div class="lg-row" data-new ${lTab==='new'?'':'hidden'}>
       <div class="field"><label for="lgender">${esc(tx(['পুরুষ / নারী','ذكر / أنثى','Male / female']))} *</label>
         <select id="lgender" required><option value="">${esc(tx(['বেছে নিন','اختر','Choose']))}</option><option value="m">${esc(tx(['পুরুষ (ভাই)','ذكر (أخ)','Male (brother)']))}</option><option value="f">${esc(tx(['নারী (বোন)','أنثى (أخت)','Female (sister)']))}</option></select>
@@ -72,24 +102,49 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
       <span class="hint lg-hint">${esc(tx(['ভাই ও বোনদের ব্যাচ আলাদা রাখতে আর বয়স অনুযায়ী কোর্স দেখাতে এগুলো লাগে।','نحتاجهما لفصل دفعات الإخوة عن الأخوات ولعرض الدورات المناسبة لعمرك.','We need these to keep brothers\' and sisters\' batches separate and to show courses that suit your age.']))}</span>
     </div>
     <div class="field"><label for="lemail">${t('a_email')}</label><input id="lemail" type="email" autocomplete="email"></div>
-    <div class="field"><label for="lpass">${t('l_pass')}</label><input id="lpass" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="lpass">${t('l_pass')}</label><input id="lpass" type="password" autocomplete="${lTab==='new'?'new-password':'current-password'}">
+      <span class="hint" data-new ${lTab==='new'?'':'hidden'}>${esc(tx(['কমপক্ষে ৮ অক্ষর, একটা সংখ্যা সহ।','٨ أحرف على الأقل مع رقم.','At least 8 characters, with a number.']))}</span></div>
+    <div class="lg-msg" id="lMsg" role="status" hidden></div>
     <button class="btn block" type="submit" id="lgo">${lTab==='in'?t('l_go'):t('l_create')}</button>
     <a class="link small" href="#forgot" style="justify-self:start">${t('l_forgot')}</a>
     <div class="muted small" style="text-align:center">${t('or')}</div>
     <button class="btn ghost block" type="button" data-soon>${I.globe.replace('<svg','<svg style="width:20px;height:20px"')}${t('l_google')}</button>
     <a class="btn gold block" href="#profile">${t('l_demo')}</a>
-    <p class="small muted">${t('l_soon')}</p>
+    ${AU.on?'':AU.preview?`<div class="notice small">${I.info}<span>${esc(tx(['এটা প্রিভিউ। প্রিভিউ বাইরের সার্ভারে যেতে দেয় না, তাই এখানে আসল লগইন হয় না। addirasah.com-এ চালু হলে কাজ করবে।','هذه معاينة لا تتصل بخوادم خارجية، لذا لا يعمل الدخول هنا. سيعمل على addirasah.com.','This is the preview, which cannot reach outside servers, so real login does not run here. It works on addirasah.com.']))}</span></div>`:`<p class="small muted">${t('l_soon')}</p>`}
   </form></div></section>`,
   on(m){
     m.querySelectorAll('[data-lt]').forEach(b=>b.addEventListener('click',()=>{ lTab=b.dataset.lt;
       m.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x===b)); m.querySelectorAll('[data-new]').forEach(x=>x.hidden = lTab!=='new');
       m.querySelector('#lgo').textContent = lTab==='in'?t('l_go'):t('l_create'); }));
-    m.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); A.toast(t('l_soon')); }));
-    m.querySelector('#lform').addEventListener('submit',e=>{ e.preventDefault();
-      if(lTab==='new'){ const g = m.querySelector('#lgender').value, er = m.querySelector('#lgErr'); er.hidden = !!g;
+    m.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); A.toast(AU.on ? tx(['Google দিয়ে লগইন শিগগির আসছে। এখন ইমেইল দিয়ে ঢুকুন।','الدخول بحساب Google قريبًا. ادخل بالبريد الآن.','Google login is coming soon. Please use email for now.']) : t('l_soon')); }));
+    const msg = (txt, ok, extra) => { const b = m.querySelector('#lMsg'); b.hidden = !txt; b.className = 'lg-msg'+(ok?' ok':''); b.textContent = txt||''; if(extra) b.append(' ', extra); };
+    m.querySelector('#lform').addEventListener('submit', async e=>{ e.preventDefault(); msg('');
+      const email = m.querySelector('#lemail').value.trim(), pw = m.querySelector('#lpass').value;
+      if(lTab==='new'){ const nm = m.querySelector('#lname'), nok = !!nm.value.trim(); m.querySelector('#lnErr').hidden = nok;
+        const g = m.querySelector('#lgender').value, er = m.querySelector('#lgErr'); er.hidden = !!g;
         const bd = m.querySelector('#lbirth'), bv = bd.value, bok = !!bv && bv <= bd.max && bv >= bd.min; m.querySelector('#lbErr').hidden = bok;
-        if(!g){ m.querySelector('#lgender').focus(); return; } if(!bok){ bd.focus(); return; } }
-      A.toast(t('l_soon')); });
+        if(!nok){ nm.focus(); return; } if(!g){ m.querySelector('#lgender').focus(); return; } if(!bok){ bd.focus(); return; } }
+      if(!AU.on){ AU.preview ? msg(tx(['প্রিভিউতে আসল লগইন হয় না। addirasah.com-এ কাজ করবে।','لا يعمل الدخول في المعاينة. سيعمل على addirasah.com.','Real login does not run in the preview. It works on addirasah.com.']), true) : A.toast(t('l_soon')); return; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(tx(['সঠিক ইমেইল লিখুন।','اكتب بريدًا صحيحًا.','Please enter a valid email.'])); m.querySelector('#lemail').focus(); return; }
+      if(lTab==='new' && !pwOk(pw)){ msg(tx(AM.weak)); m.querySelector('#lpass').focus(); return; }
+      if(!pw){ msg(tx(['পাসওয়ার্ড লিখুন।','اكتب كلمة المرور.','Please enter your password.'])); m.querySelector('#lpass').focus(); return; }
+      const go = m.querySelector('#lgo'); go.disabled = true; const was = go.textContent; go.textContent = tx(['একটু অপেক্ষা করুন…','لحظة من فضلك…','One moment…']);
+      try{
+        if(lTab==='new'){
+          const r = await AU.signUp(email, pw, { full_name:m.querySelector('#lname').value.trim(), gender:m.querySelector('#lgender').value, birth_date:m.querySelector('#lbirth').value });
+          if(r.in){ location.hash = '#profile'; return; }
+          msg(tx(['অ্যাকাউন্ট খোলা হয়েছে। ','تم إنشاء الحساب. ','Your account is made. '])+tx(['এখন ','الآن ','Now '])+tx(['ইমেইলে পাঠানো লিংকে চেপে নিশ্চিত করুন, তারপর লগইন করুন।','اضغط الرابط في بريدك للتأكيد، ثم سجّل الدخول.','click the link we emailed you to confirm it, then log in.']), true);
+          lTab = 'in'; m.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.lt==='in')); m.querySelectorAll('[data-new]').forEach(x=>x.hidden = true); was && (go.textContent = t('l_go')); go.disabled = false; return;
+        }
+        await AU.signIn(email, pw); location.hash = '#profile';
+      }catch(err){
+        let extra = null;
+        if(err.code==='unconfirmed'){ extra = document.createElement('button'); extra.type='button'; extra.className='link small'; extra.textContent = tx(['লিংক আবার পাঠান','أعد إرسال الرابط','Send the link again']);
+          extra.onclick = async () => { try{ await AU.resend(email); msg(tx(['নতুন লিংক পাঠানো হয়েছে।','أُرسل رابط جديد.','A new link has been sent.']), true); }catch(e2){ msg(amsg(e2)); } }; }
+        msg(amsg(err), false, extra);
+      }
+      go.disabled = false; go.textContent = was; });
+    if(AU.link && AU.link.error){ msg(tx(AM.expired)); AU.link = null; }
     m.querySelector('#lgender').addEventListener('change',()=>{ m.querySelector('#lgErr').hidden = true; });
     m.querySelector('#lbirth').addEventListener('change',()=>{ m.querySelector('#lbErr').hidden = true; });
   }});
@@ -97,6 +152,7 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
 /* ---- Forgot password (sample: the real email and reset start once the login server is connected) ---- */
 let fStep = 1, fMail = '';
 P.forgot = () => {
+  if(AU.link && AU.link.type==='recovery'){ fStep = 3; AU.link = null; }   /* came back from the reset email */
   const T = a => esc(tx(a));
   const dots = `<ol class="fp-steps" aria-label="${T(['ধাপ','الخطوات','Steps'])}">${[['ইমেইল','البريد','Email'],['লিংক','الرابط','Link'],['নতুন পাসওয়ার্ড','كلمة جديدة','New password']].map((x,i)=>`<li class="${i+1<fStep?'done':i+1===fStep?'on':''}"><span>${num(i+1)}</span>${T(x)}</li>`).join('')}</ol>`;
   let body;
@@ -108,7 +164,7 @@ P.forgot = () => {
   else if(fStep===2) body = `<div class="fp-ic" aria-hidden="true">✉️</div><h1 class="fp-h">${T(['ইমেইল দেখুন','تفقّد بريدك','Check your email'])}</h1>
     <p class="muted">${T(['এই ঠিকানায় অ্যাকাউন্ট থাকলে একটা লিংক গেছে:','إن كان لهذا البريد حساب فقد أرسلنا رابطًا إلى:','If an account uses this address, we sent a link to:'])} <b dir="ltr">${esc(fMail)}</b></p>
     <ul class="fp-tips"><li>${T(['লিংকটা ১ ঘণ্টা কাজ করবে।','يعمل الرابط ساعة واحدة.','The link works for 1 hour.'])}</li><li>${T(['না পেলে স্প্যাম বা প্রমোশন ফোল্ডার দেখুন।','إن لم يصلك فتفقّد مجلد الرسائل المزعجة.','Not there? Check spam or promotions.'])}</li></ul>
-    <button class="btn block" type="button" id="fOpen">${T(['নমুনা: ইমেইলের লিংকে ক্লিক করুন','مثال: اضغط الرابط في البريد','Sample: click the link in the email'])}</button>
+    ${AU.on?'':`<button class="btn block" type="button" id="fOpen">${T(['নমুনা: ইমেইলের লিংকে ক্লিক করুন','مثال: اضغط الرابط في البريد','Sample: click the link in the email'])}</button>`}
     <div class="fp-row"><button class="link small" type="button" id="fAgain">${T(['আবার পাঠান','أعد الإرسال','Send again'])}</button><button class="link small" type="button" id="fBack">${T(['অন্য ইমেইল দিন','بريد آخر','Use another email'])}</button></div>`;
   else if(fStep===3) body = `<h1 class="fp-h">${T(['নতুন পাসওয়ার্ড দিন','عيّن كلمة مرور جديدة','Set a new password'])}</h1>
     <div class="field"><label for="fp1">${T(['নতুন পাসওয়ার্ড','كلمة المرور الجديدة','New password'])}</label><input id="fp1" type="password" autocomplete="new-password" minlength="8" required>
@@ -118,7 +174,7 @@ P.forgot = () => {
     <button class="btn block" type="submit">${T(['পাসওয়ার্ড বদলান','غيّر كلمة المرور','Change password'])}</button>`;
   else body = `<div class="fp-ic ok" aria-hidden="true">✓</div><h1 class="fp-h">${T(['পাসওয়ার্ড বদলেছে','تم تغيير كلمة المرور','Password changed'])}</h1>
     <p class="muted">${T(['এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।','سجّل الدخول الآن بكلمة المرور الجديدة.','Log in now with your new password.'])}</p>
-    <a class="btn block" href="#login" id="fDone">${t('l_go')}</a>`;
+    <a class="btn block" href="${AU.user()?'#profile':'#login'}" id="fDone">${AU.user()?t('profile'):t('l_go')}</a>`;
   return { title:t('l_forgot'), h:`<section class="auth">
   <div class="art">${A.pattern('fp-pat',56).replace('class="pat"','class="pat" style="position:absolute;inset:0;width:100%;height:100%;opacity:.07"')}
     <div style="position:relative"><p class="ar">إِنَّ مَعَ الْعُسْرِ يُسْرًا</p><h2 style="font-size:clamp(22px,2.4vw,30px)">${T(['নিশ্চয়ই কষ্টের সাথে আছে স্বস্তি।','إن مع العسر يسرًا.','With hardship comes ease.'])}</h2><p style="color:#AFBDCD;margin-block-start:8px">${T(['সূরা আশ-শারহ ৯৪:৬','سورة الشرح ٩٤:٦','Surah Ash-Sharh 94:6'])}</p></div></div>
@@ -126,17 +182,25 @@ P.forgot = () => {
     <img src="img/mark.png" alt="" width="70" height="88" style="width:70px;height:auto">
     ${fStep<4?dots:''}${body}
     ${fStep<4?`<a class="link small" href="#login" style="justify-self:start">${T(['লগইনে ফিরুন','العودة إلى الدخول','Back to login'])}</a>`:''}
-    <div class="notice small">${I.info}<span>${T(['এটা দেখার জন্য নমুনা। লগইন সার্ভার যুক্ত হলে সত্যিকারের ইমেইল যাবে।','هذا نموذج للعرض. سيُرسل البريد فعليًا بعد ربط خادم الدخول.','This is a sample to look at. Real emails go out once the login server is connected.'])}</span></div>
+    ${AU.on?`<div class="lg-msg" id="fMsg" role="status" hidden></div>`:`<div class="notice small">${I.info}<span>${T(['এটা দেখার জন্য নমুনা। লগইন সার্ভার যুক্ত হলে সত্যিকারের ইমেইল যাবে।','هذا نموذج للعرض. سيُرسل البريد فعليًا بعد ربط خادم الدخول.','This is a sample to look at. Real emails go out once the login server is connected.'])}</span></div>`}
   </form></div></section>`,
   on(m){
     const go = n => { fStep = n; A.render(); };
     m.querySelector('#fform').addEventListener('submit',e=>{ e.preventDefault();
-      if(fStep===1){ const v = m.querySelector('#femail').value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); m.querySelector('#feErr').hidden = ok; if(!ok){ m.querySelector('#femail').focus(); return; } fMail = v; go(2); }
+      const fm = txt => { const b = m.querySelector('#fMsg'); if(b){ b.hidden = !txt; b.textContent = txt||''; } };
+      const busy = v => { const b = m.querySelector('#fform button[type=submit]'); if(b) b.disabled = v; };
+      if(fStep===1){ const v = m.querySelector('#femail').value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); m.querySelector('#feErr').hidden = ok; if(!ok){ m.querySelector('#femail').focus(); return; } fMail = v;
+        if(!AU.on) return go(2);
+        busy(true); AU.recover(v).then(()=>go(2), err=>{ busy(false); fm(amsg(err)); }); }
       else if(fStep===3){ const a = m.querySelector('#fp1').value, b = m.querySelector('#fp2').value, er = m.querySelector('#fpErr');
-        const msg = (a.length<8 || !/\d/.test(a)) ? ['পাসওয়ার্ডে কমপক্ষে ৮ অক্ষর আর একটা সংখ্যা দিন।','اجعلها ٨ أحرف على الأقل مع رقم.','Use at least 8 characters and a number.'] : a!==b ? ['দুটো পাসওয়ার্ড মেলেনি।','كلمتا المرور غير متطابقتين.','The two passwords do not match.'] : null;
-        er.hidden = !msg; if(msg){ er.textContent = tx(msg); return; } go(4); } });
+        const msg = !pwOk(a) ? AM.weak : a!==b ? ['দুটো পাসওয়ার্ড মেলেনি।','كلمتا المرور غير متطابقتين.','The two passwords do not match.'] : null;
+        er.hidden = !msg; if(msg){ er.textContent = tx(msg); return; }
+        if(!AU.on) return go(4);
+        busy(true); AU.setPassword(a).then(()=>go(4), err=>{ busy(false); er.hidden = false; er.textContent = amsg(err); }); } });
     const on = (id,f) => { const x = m.querySelector(id); if(x) x.addEventListener('click',f); };
-    on('#fOpen',()=>go(3)); on('#fBack',()=>go(1)); on('#fAgain',()=>A.toast(tx(['নমুনা: লিংক আবার পাঠানো হলো।','مثال: أُعيد إرسال الرابط.','Sample: link sent again.'])));
+    on('#fOpen',()=>go(3)); on('#fBack',()=>go(1));
+    on('#fAgain',()=>{ if(!AU.on) return A.toast(tx(['নমুনা: লিংক আবার পাঠানো হলো।','مثال: أُعيد إرسال الرابط.','Sample: link sent again.']));
+      AU.recover(fMail).then(()=>A.toast(tx(['নতুন লিংক পাঠানো হয়েছে।','أُرسل رابط جديد.','A new link has been sent.'])), err=>A.toast(amsg(err))); });
     on('#fDone',()=>{ fStep = 1; fMail = ''; });
   }};
 };
