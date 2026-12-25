@@ -1468,3 +1468,36 @@ html[dir=rtl] .rw-bk-art .cover{transform:rotate(3deg)}
   .rw-earn li{grid-template-columns:30px minmax(0,1fr) auto;padding:10px 12px}
   .rw-shop{grid-template-columns:1fr}
 }
+
+/* v67 new account: male or female */
+.lg-g{border:0;margin:0;padding:0;min-width:0}
+.lg-g legend{padding:0;margin-block-end:8px;font-weight:600;color:var(--ink)}
+.lg-gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lg-gopts .opt{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;padding:10px 14px;cursor:pointer}
+.lg-gopts input{width:20px;height:20px;accent-color:var(--navy);flex:none}
+.lg-gopts .opt:has(input:checked){border-color:var(--navy);background:color-mix(in srgb,var(--navy) 8%,var(--card))}
+.lg-err{display:block;margin-block-start:6px;color:#C0392B;font-weight:600;font-size:14px}
+.lg-err[hidden]{display:none}
+
+/* v68 the hidden attribute always wins (fields set display:flex, which was showing new-account fields on the login tab) */
+[hidden]{display:none!important}
+
+/* v69 gender dropdown and date of birth on one line */
+.lg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:start}
+.lg-row .lg-hint{grid-column:1/-1;margin-block-start:-2px}
+.lg-row select,.lg-row input{width:100%}
+@media (max-width:360px){.lg-row{grid-template-columns:1fr}}
+
+/* v70 forgot password (sample) */
+.fp-steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;font-size:13px;color:var(--ink-2)}
+.fp-steps li{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-block-start:3px solid var(--line);padding-block-start:8px}
+.fp-steps li span{display:none}
+.fp-steps li.on{color:var(--brand-ink);font-weight:600;border-color:var(--gold)}
+.fp-steps li.done{border-color:var(--ok)}
+.fp-h{font-size:clamp(24px,2.6vw,30px);margin:0}
+.fp-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.fp-ic.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:700}
+.fp-tips{margin:0;padding-inline-start:20px;display:grid;gap:4px;color:var(--ink-2);font-size:14.5px}
+.fp-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fp-row .link{background:none;border:0;padding:0;cursor:pointer}
+#fform .notice{margin:0}

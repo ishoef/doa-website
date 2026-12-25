@@ -63,10 +63,18 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
     <img src="img/mark.png" alt="" width="70" height="88" style="width:70px;height:auto">
     <div class="tabs" role="tablist" style="margin:0">${[['in','login'],['new','l_new']].map(([v,k])=>`<button type="button" role="tab" data-lt="${v}" aria-selected="${lTab===v}">${t(k)}</button>`).join('')}</div>
     <div class="field" data-new ${lTab==='new'?'':'hidden'}><label for="lname">${t('a_name')}</label><input id="lname" autocomplete="name"></div>
+    <div class="lg-row" data-new ${lTab==='new'?'':'hidden'}>
+      <div class="field"><label for="lgender">${esc(tx(['পুরুষ / নারী','ذكر / أنثى','Male / female']))} *</label>
+        <select id="lgender" required><option value="">${esc(tx(['বেছে নিন','اختر','Choose']))}</option><option value="m">${esc(tx(['পুরুষ (ভাই)','ذكر (أخ)','Male (brother)']))}</option><option value="f">${esc(tx(['নারী (বোন)','أنثى (أخت)','Female (sister)']))}</option></select>
+        <span class="lg-err" id="lgErr" role="alert" hidden>${esc(tx(['একটা বেছে নিন।','اختر واحدًا.','Please choose one.']))}</span></div>
+      <div class="field"><label for="lbirth">${esc(tx(['জন্ম তারিখ','تاريخ الميلاد','Date of birth']))} *</label><input id="lbirth" type="date" required max="${new Date().toISOString().slice(0,10)}" min="1930-01-01" autocomplete="bday">
+        <span class="lg-err" id="lbErr" role="alert" hidden>${esc(tx(['জন্ম তারিখ দিন।','أدخل تاريخ الميلاد.','Please enter your date of birth.']))}</span></div>
+      <span class="hint lg-hint">${esc(tx(['ভাই ও বোনদের ব্যাচ আলাদা রাখতে আর বয়স অনুযায়ী কোর্স দেখাতে এগুলো লাগে।','نحتاجهما لفصل دفعات الإخوة عن الأخوات ولعرض الدورات المناسبة لعمرك.','We need these to keep brothers\' and sisters\' batches separate and to show courses that suit your age.']))}</span>
+    </div>
     <div class="field"><label for="lemail">${t('a_email')}</label><input id="lemail" type="email" autocomplete="email"></div>
     <div class="field"><label for="lpass">${t('l_pass')}</label><input id="lpass" type="password" autocomplete="current-password"></div>
     <button class="btn block" type="submit" id="lgo">${lTab==='in'?t('l_go'):t('l_create')}</button>
-    <a class="link small" href="#login" data-soon style="justify-self:start">${t('l_forgot')}</a>
+    <a class="link small" href="#forgot" style="justify-self:start">${t('l_forgot')}</a>
     <div class="muted small" style="text-align:center">${t('or')}</div>
     <button class="btn ghost block" type="button" data-soon>${I.globe.replace('<svg','<svg style="width:20px;height:20px"')}${t('l_google')}</button>
     <a class="btn gold block" href="#profile">${t('l_demo')}</a>
@@ -74,11 +82,64 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
   </form></div></section>`,
   on(m){
     m.querySelectorAll('[data-lt]').forEach(b=>b.addEventListener('click',()=>{ lTab=b.dataset.lt;
-      m.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x===b)); m.querySelector('[data-new]').hidden = lTab!=='new';
+      m.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x===b)); m.querySelectorAll('[data-new]').forEach(x=>x.hidden = lTab!=='new');
       m.querySelector('#lgo').textContent = lTab==='in'?t('l_go'):t('l_create'); }));
     m.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); A.toast(t('l_soon')); }));
-    m.querySelector('#lform').addEventListener('submit',e=>{ e.preventDefault(); A.toast(t('l_soon')); });
+    m.querySelector('#lform').addEventListener('submit',e=>{ e.preventDefault();
+      if(lTab==='new'){ const g = m.querySelector('#lgender').value, er = m.querySelector('#lgErr'); er.hidden = !!g;
+        const bd = m.querySelector('#lbirth'), bv = bd.value, bok = !!bv && bv <= bd.max && bv >= bd.min; m.querySelector('#lbErr').hidden = bok;
+        if(!g){ m.querySelector('#lgender').focus(); return; } if(!bok){ bd.focus(); return; } }
+      A.toast(t('l_soon')); });
+    m.querySelector('#lgender').addEventListener('change',()=>{ m.querySelector('#lgErr').hidden = true; });
+    m.querySelector('#lbirth').addEventListener('change',()=>{ m.querySelector('#lbErr').hidden = true; });
   }});
+
+/* ---- Forgot password (sample: the real email and reset start once the login server is connected) ---- */
+let fStep = 1, fMail = '';
+P.forgot = () => {
+  const T = a => esc(tx(a));
+  const dots = `<ol class="fp-steps" aria-label="${T(['ধাপ','الخطوات','Steps'])}">${[['ইমেইল','البريد','Email'],['লিংক','الرابط','Link'],['নতুন পাসওয়ার্ড','كلمة جديدة','New password']].map((x,i)=>`<li class="${i+1<fStep?'done':i+1===fStep?'on':''}"><span>${num(i+1)}</span>${T(x)}</li>`).join('')}</ol>`;
+  let body;
+  if(fStep===1) body = `<h1 class="fp-h">${T(['পাসওয়ার্ড ভুলে গেছেন?','نسيت كلمة المرور؟','Forgot your password?'])}</h1>
+    <p class="muted">${T(['যে ইমেইল দিয়ে অ্যাকাউন্ট খুলেছেন সেটা লিখুন। আমরা সেখানে নতুন পাসওয়ার্ড দেওয়ার একটা লিংক পাঠাব।','اكتب البريد الذي فتحت به حسابك، وسنرسل إليه رابطًا لتعيين كلمة مرور جديدة.','Enter the email you signed up with. We will send a link there to set a new password.'])}</p>
+    <div class="field"><label for="femail">${t('a_email')}</label><input id="femail" type="email" autocomplete="email" value="${esc(fMail)}" required>
+      <span class="lg-err" id="feErr" role="alert" hidden>${T(['সঠিক ইমেইল লিখুন।','اكتب بريدًا صحيحًا.','Please enter a valid email.'])}</span></div>
+    <button class="btn block" type="submit">${T(['রিসেট লিংক পাঠান','أرسل رابط الاستعادة','Send reset link'])}</button>`;
+  else if(fStep===2) body = `<div class="fp-ic" aria-hidden="true">✉️</div><h1 class="fp-h">${T(['ইমেইল দেখুন','تفقّد بريدك','Check your email'])}</h1>
+    <p class="muted">${T(['এই ঠিকানায় অ্যাকাউন্ট থাকলে একটা লিংক গেছে:','إن كان لهذا البريد حساب فقد أرسلنا رابطًا إلى:','If an account uses this address, we sent a link to:'])} <b dir="ltr">${esc(fMail)}</b></p>
+    <ul class="fp-tips"><li>${T(['লিংকটা ১ ঘণ্টা কাজ করবে।','يعمل الرابط ساعة واحدة.','The link works for 1 hour.'])}</li><li>${T(['না পেলে স্প্যাম বা প্রমোশন ফোল্ডার দেখুন।','إن لم يصلك فتفقّد مجلد الرسائل المزعجة.','Not there? Check spam or promotions.'])}</li></ul>
+    <button class="btn block" type="button" id="fOpen">${T(['নমুনা: ইমেইলের লিংকে ক্লিক করুন','مثال: اضغط الرابط في البريد','Sample: click the link in the email'])}</button>
+    <div class="fp-row"><button class="link small" type="button" id="fAgain">${T(['আবার পাঠান','أعد الإرسال','Send again'])}</button><button class="link small" type="button" id="fBack">${T(['অন্য ইমেইল দিন','بريد آخر','Use another email'])}</button></div>`;
+  else if(fStep===3) body = `<h1 class="fp-h">${T(['নতুন পাসওয়ার্ড দিন','عيّن كلمة مرور جديدة','Set a new password'])}</h1>
+    <div class="field"><label for="fp1">${T(['নতুন পাসওয়ার্ড','كلمة المرور الجديدة','New password'])}</label><input id="fp1" type="password" autocomplete="new-password" minlength="8" required>
+      <span class="hint">${T(['কমপক্ষে ৮ অক্ষর, একটা সংখ্যা সহ।','٨ أحرف على الأقل مع رقم.','At least 8 characters, with a number.'])}</span></div>
+    <div class="field"><label for="fp2">${T(['আবার লিখুন','أعد كتابتها','Type it again'])}</label><input id="fp2" type="password" autocomplete="new-password" required>
+      <span class="lg-err" id="fpErr" role="alert" hidden></span></div>
+    <button class="btn block" type="submit">${T(['পাসওয়ার্ড বদলান','غيّر كلمة المرور','Change password'])}</button>`;
+  else body = `<div class="fp-ic ok" aria-hidden="true">✓</div><h1 class="fp-h">${T(['পাসওয়ার্ড বদলেছে','تم تغيير كلمة المرور','Password changed'])}</h1>
+    <p class="muted">${T(['এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।','سجّل الدخول الآن بكلمة المرور الجديدة.','Log in now with your new password.'])}</p>
+    <a class="btn block" href="#login" id="fDone">${t('l_go')}</a>`;
+  return { title:t('l_forgot'), h:`<section class="auth">
+  <div class="art">${A.pattern('fp-pat',56).replace('class="pat"','class="pat" style="position:absolute;inset:0;width:100%;height:100%;opacity:.07"')}
+    <div style="position:relative"><p class="ar">إِنَّ مَعَ الْعُسْرِ يُسْرًا</p><h2 style="font-size:clamp(22px,2.4vw,30px)">${T(['নিশ্চয়ই কষ্টের সাথে আছে স্বস্তি।','إن مع العسر يسرًا.','With hardship comes ease.'])}</h2><p style="color:#AFBDCD;margin-block-start:8px">${T(['সূরা আশ-শারহ ৯৪:৬','سورة الشرح ٩٤:٦','Surah Ash-Sharh 94:6'])}</p></div></div>
+  <div class="box"><form id="fform" novalidate>
+    <img src="img/mark.png" alt="" width="70" height="88" style="width:70px;height:auto">
+    ${fStep<4?dots:''}${body}
+    ${fStep<4?`<a class="link small" href="#login" style="justify-self:start">${T(['লগইনে ফিরুন','العودة إلى الدخول','Back to login'])}</a>`:''}
+    <div class="notice small">${I.info}<span>${T(['এটা দেখার জন্য নমুনা। লগইন সার্ভার যুক্ত হলে সত্যিকারের ইমেইল যাবে।','هذا نموذج للعرض. سيُرسل البريد فعليًا بعد ربط خادم الدخول.','This is a sample to look at. Real emails go out once the login server is connected.'])}</span></div>
+  </form></div></section>`,
+  on(m){
+    const go = n => { fStep = n; A.render(); };
+    m.querySelector('#fform').addEventListener('submit',e=>{ e.preventDefault();
+      if(fStep===1){ const v = m.querySelector('#femail').value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); m.querySelector('#feErr').hidden = ok; if(!ok){ m.querySelector('#femail').focus(); return; } fMail = v; go(2); }
+      else if(fStep===3){ const a = m.querySelector('#fp1').value, b = m.querySelector('#fp2').value, er = m.querySelector('#fpErr');
+        const msg = (a.length<8 || !/\d/.test(a)) ? ['পাসওয়ার্ডে কমপক্ষে ৮ অক্ষর আর একটা সংখ্যা দিন।','اجعلها ٨ أحرف على الأقل مع رقم.','Use at least 8 characters and a number.'] : a!==b ? ['দুটো পাসওয়ার্ড মেলেনি।','كلمتا المرور غير متطابقتين.','The two passwords do not match.'] : null;
+        er.hidden = !msg; if(msg){ er.textContent = tx(msg); return; } go(4); } });
+    const on = (id,f) => { const x = m.querySelector(id); if(x) x.addEventListener('click',f); };
+    on('#fOpen',()=>go(3)); on('#fBack',()=>go(1)); on('#fAgain',()=>A.toast(tx(['নমুনা: লিংক আবার পাঠানো হলো।','مثال: أُعيد إرسال الرابط.','Sample: link sent again.'])));
+    on('#fDone',()=>{ fStep = 1; fMail = ''; });
+  }};
+};
 
 /* ---- Verify certificate ---- */
 P.verify = () => ({ title:t('verify'), h: A.ph(t('verify'), t('v_lead'), 'شهادة', [[null,t('verify')]]) + `
