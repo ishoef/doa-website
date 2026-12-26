@@ -83,6 +83,17 @@ const I = {
   builder:sv('<path d="M4 5h16M4 12h10M4 19h7"/><circle cx="18" cy="16.5" r="3.5"/><path d="M18 14.8v3.4M16.3 16.5h3.4"/>')
 };
 
+/* social media icons (simple shapes, drawn in the site's own colour) */
+const SOC_I = {
+  facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21Z"/></svg>',
+  fbgroup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.3.2 4 1.8 4.5 4.4"/></svg>',
+  youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15V9l5.2 3Z"/></svg>',
+  telegram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.3 18.3 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.5 13 2 11.6c-1-.3-1-1 .2-1.5L20.1 3.2c.8-.3 1.6.2 1.3 1.1Z"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.3 8.3h3.1V19H5.3Zm1.6-5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM10.4 8.3h3v1.5h.1c.4-.8 1.4-1.7 3-1.7 3.2 0 3.8 2.1 3.8 4.8V19h-3.1v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V19h-3.1Z"/></svg>'
+};
+const SOC_N = { facebook:['ফেসবুক পেজ','صفحة فيسبوك','Facebook page'], fbgroup:['ফেসবুক গ্রুপ','مجموعة فيسبوك','Facebook group'], youtube:['ইউটিউব','يوتيوب','YouTube'], telegram:['টেলিগ্রাম','تيليجرام','Telegram'], linkedin:['লিংকডইন','لينكدإن','LinkedIn'] };
+const socialRow = (cls='soc') => `<div class="${cls}">${(D.SOCIAL||[]).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(tx(SOC_N[k]||[k,k,k]))}" title="${esc(tx(SOC_N[k]||[k,k,k]))}">${SOC_I[k]||''}${cls==='soc-big'?`<span>${esc(tx(SOC_N[k]||[k,k,k]))}</span>`:''}</a>`).join('')}</div>`;
+
 /* 8-point star pattern used on thumbnails and the hero */
 const STAR = 'M20 4 24.7 15.3 36 20 24.7 24.7 20 36 15.3 24.7 4 20 15.3 15.3Z';
 function pattern(){ return ''; } // decorative patterns removed on request
@@ -149,11 +160,14 @@ function bookCover(b){
     <svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 37V19a11 11 0 0 1 22 0v18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 37V21a5 5 0 0 1 10 0v16" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/></svg>
     <div class="ct"><span class="ar">${esc(b.ar)}</span>${esc(tx(b.t))}</div><div class="ca">${esc(tx(D.AUTHOR))}</div></div>`;
 }
+/* the language a book is written in: books are in Bangla with the Arabic text unless the data says otherwise */
+const LANG_NAME = {bn:['বাংলা','البنغالية','Bangla'], ar:['আরবি','العربية','Arabic'], en:['ইংরেজি','الإنجليزية','English']};
+const bookLang = b => { const l=b.lang||'bn'; return tx(LANG_NAME[l]||[l,l,l]) + ((b.withAr ?? l!=='ar') ? ' · '+t('b_with_ar') : ''); };
 function bookCard(b){
   const e = b.fmt==='ebook', pr = e ? money(b.ebdt,b.eusd) : money(b.bdt,b.usd);
   const cat = (D.BOOK_CATS||[]).find(x=>x[0]===b.cat);
   return `<a class="book" href="#book-${b.id}">${bookCover(b)}${cat?`<span class="bcat">${esc(tx(cat[1]))}</span>`:''}<span class="bt">${esc(tx(b.t))}</span>
-    <span class="bp"><span class="price">${pr}</span><span class="fmt-tag">${t(b.fmt==='both'?'both':b.fmt)}</span></span></a>`;
+    <span class="bp"><span class="price">${pr}</span><span class="fmt-tag">${t(b.fmt==='both'?'both':b.fmt)}</span></span><span class="blang">${esc(tx(LANG_NAME[b.lang||'bn']))}</span></a>`;
 }
 function ph(title, lead, glyph='', crumbs=[], style=''){
   const cr = crumbs.length ? `<nav class="crumb" aria-label="breadcrumb"><a href="#home">${t('home')}</a>${crumbs.map(([h,l])=>`<span aria-hidden="true">/</span>${h?`<a href="#${h}">${esc(l)}</a>`:`<span>${esc(l)}</span>`}`).join('')}</nav>` : '';
@@ -161,6 +175,17 @@ function ph(title, lead, glyph='', crumbs=[], style=''){
 }
 const waLink = text => 'https://wa.me/'+D.WHATSAPP.replace(/\D/g,'')+(text?'?text='+encodeURIComponent(text):'');
 const sampleNote = () => `<p class="sample">${t('sample')}</p>`;
+
+/* every country for the forms: the common ones for DOA first, then all the rest by name in the page language */
+const COUNTRY_TOP = ['BD', 'SA', 'AE', 'QA', 'KW', 'OM', 'BH', 'EG', 'MY', 'SG', 'GB', 'US', 'CA', 'AU', 'IN', 'PK'];
+const COUNTRY_ALL = ['AF', 'AL', 'DZ', 'AD', 'AO', 'AG', 'AR', 'AM', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BT', 'BO', 'BA', 'BW', 'BR', 'BN', 'BG', 'BF', 'BI', 'CV', 'KH', 'CM', 'CA', 'CF', 'TD', 'CL', 'CN', 'CO', 'KM', 'CG', 'CD', 'CR', 'CI', 'HR', 'CU', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FJ', 'FI', 'FR', 'GA', 'GM', 'GE', 'DE', 'GH', 'GR', 'GD', 'GT', 'GN', 'GW', 'GY', 'HT', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IL', 'IT', 'JM', 'JP', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MR', 'MU', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NZ', 'NI', 'NE', 'NG', 'KP', 'MK', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PL', 'PT', 'PR', 'QA', 'RO', 'RU', 'RW', 'KN', 'LC', 'VC', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SK', 'SI', 'SB', 'SO', 'ZA', 'KR', 'SS', 'ES', 'LK', 'SD', 'SR', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TO', 'TT', 'TN', 'TR', 'TM', 'TV', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'YE', 'ZM', 'ZW'];
+const regionName = c => { if(c==='ZZ') return t('other'); try{ return new Intl.DisplayNames([LOCALE[L]],{type:'region'}).of(c); }catch(e){ return c; } };
+function countryOptions(sel){
+  const coll = (()=>{ try{ return new Intl.Collator(LOCALE[L]); }catch(e){ return {compare:(a,b)=>a<b?-1:a>b?1:0}; } })();
+  const rest = COUNTRY_ALL.filter(c=>!COUNTRY_TOP.includes(c)).map(c=>[c,regionName(c)]).sort((a,b)=>coll.compare(a[1],b[1]));
+  const o = ([c,n]) => `<option value="${c}" ${c===sel?'selected':''}>${esc(n)}</option>`;
+  return `<optgroup label="${esc(t('c_common'))}">${COUNTRY_TOP.map(c=>o([c,regionName(c)])).join('')}</optgroup><optgroup label="${esc(t('c_all'))}">${rest.map(o).join('')}${o(['ZZ',t('other')])}</optgroup>`;
+}
 
 /* ---------- cart ---------- */
 let cart = store.get('cart', []);
@@ -234,7 +259,7 @@ function chrome(){
       <a class="icon-btn hide-sm" href="#profile" aria-label="${t('profile')}">${I.user}</a>
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="${t('menu')}" aria-expanded="false">${I.menu}</button>
     </div></div>`;
-  const all = ['home',...NAV,'live','teachers','placement','profile','builder','verify','about','faq','contact'];
+  const all = ['home',...NAV,'live','teachers','placement','profile','verify','about','faq','contact'];
   document.getElementById('drawer').innerHTML = `<div class="scrim" data-close></div><nav aria-label="${t('menu')}">
     <button class="icon-btn x" type="button" data-close aria-label="${t('close')}">${I.x}</button>
     ${all.map(k=>`<a href="#${k}" data-nav="${k}">${k==='builder'?t('builder'):t(k)}</a>`).join('')}
@@ -243,10 +268,11 @@ function chrome(){
     .map(([h,ic,l])=>`<a href="#${h}" data-nav="${h}">${I[ic]}<span>${t(l)}</span></a>`).join('');
   document.getElementById('foot').innerHTML = `<div class="wrap">
     <div class="fb"><img src="img/mark-white.png" alt="${esc(t('academy'))}" width="92" height="116"><p>${t('foot_about')}</p>
-      <p style="margin-block-start:14px"><a href="${waLink()}" target="_blank" rel="noopener" style="display:inline-flex;gap:8px;align-items:center"><span style="width:20px;height:20px;display:inline-flex">${I.wa}</span><span dir="ltr">${D.WHATSAPP}</span></a></p></div>
+      <p style="margin-block-start:14px"><a href="${waLink()}" target="_blank" rel="noopener" style="display:inline-flex;gap:8px;align-items:center"><span style="width:20px;height:20px;display:inline-flex">${I.wa}</span><span dir="ltr">${D.WHATSAPP}</span></a></p>
+      <p class="small" style="margin-block:16px 8px;opacity:.85">${t('follow')}</p>${socialRow()}</div>
     <div><h4>${t('learn_h')}</h4>${['programs','courses','live','kidsland','tutors'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}</div>
-    <div><h4>${t('academy_h')}</h4>${['about','teachers','store','donate','builder'].map(k=>`<a href="#${k}">${k==='builder'?t('builder'):t(k)}</a>`).join('')}</div>
-    <div><h4>${t('help_h')}</h4>${['admission','placement','faq','verify','contact'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}
+    <div><h4>${t('academy_h')}</h4>${['about','teachers','placement','store','donate'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}</div>
+    <div><h4>${t('help_h')}</h4>${['admission','faq','verify','contact'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}
       <label class="small" for="curSel" style="display:block;margin-block:12px 6px">${t('currency')}</label>
       <select id="curSel" class="cursel"><option value="BDT">৳ BDT</option><option value="USD">$ USD</option></select></div>
     <div class="legal"><span>${t('rights')}</span><span class="legal-links">${['privacy','terms','refund'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}</span><span>${t('sample')}</span></div></div>`;
@@ -343,7 +369,7 @@ function boot(){
   }
 }
 
-return { ill, D, I, t, tx, num, esc, money, priceOf, promo, priceHTML, currency, store, pattern, STAR, prog, course, teacher, kid, book,
+return { socialRow, bookLang, ill, D, I, t, tx, num, esc, money, priceOf, promo, priceHTML, countryOptions, regionName, currency, store, pattern, STAR, prog, course, teacher, kid, book,
   isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, markAdded, cartBtnInner, copyText, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
   toast, modal, closeModal, render, boot, lang:()=>lang, L:()=>L, LOCALE:()=>LOCALE[L] };
 })();

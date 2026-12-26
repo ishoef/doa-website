@@ -72,7 +72,7 @@ P.checkout = arg => {
           <div class="field"><label for="cname">${t('a_name')} *</label><input id="cname" autocomplete="name" required></div>
           <div class="field"><label for="cwa">${t('a_wa')} *</label><input id="cwa" type="tel" dir="ltr" autocomplete="tel" required><span class="hint">${t('a_wa_h')}</span></div>
           <div class="field"><label for="cemail">${t('a_email')}</label><input id="cemail" type="email" autocomplete="email"></div>
-          <div class="field"><label for="ccountry">${t('a_country')} *</label><select id="ccountry" required><option value="">${t('a_pick')}</option>${(gc=>COUNTRIES.map(c=>`<option value="${c}" ${c===gc?'selected':''}>${esc(region(c))}</option>`).join(''))(guessCountry())}</select></div>
+          <div class="field"><label for="ccountry">${t('a_country')} *</label><select id="ccountry" required><option value="">${t('a_pick')}</option>${A.countryOptions(guessCountry())}</select></div>
           ${ship?`<div class="field full"><label for="caddr">${t('co_addr')} *</label><textarea id="caddr" required style="min-height:80px"></textarea></div>`:''}
         </div></div>
       ${plans && plans.length>1 ? `<div class="stepcard"><h3><i>${num(2)}</i>${t('co_plan')}</h3><div class="plans">${plans.map((p,i)=>`<label><span class="pl"><input type="radio" name="cplan" value="${p.id}" ${i===(plans.length>2&&!progP?2:0)?'checked':''}><span><b>${p.label}</b>${p.note?`<small>${p.note}</small>`:''}</span></span><span class="price" style="font-size:17px">${money(p.now,p.nowUsd??p.usd)}</span></label>`).join('')}</div>

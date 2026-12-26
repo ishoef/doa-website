@@ -331,6 +331,14 @@ const AVAIL = {
 };
 const EMAIL = 'addirasahonlineacademy@gmail.com';
 const TELEGRAM = 'https://t.me/ad_dirasah';
+/* DOA's pages on social media, in the order they show on the site */
+const SOCIAL = [
+  ['facebook', 'https://www.facebook.com/addirasahdoa'],
+  ['fbgroup',  'https://www.facebook.com/share/g/1GhP3MJtPW/'],
+  ['youtube',  'https://www.youtube.com/@ad-dirasah'],
+  ['telegram', 'https://t.me/ad_dirasah'],
+  ['linkedin', 'https://www.linkedin.com/company/ad-dirasah-online-academy-doa']
+];
 const PAY_NUMBER = '+8801885289951'; /* bKash and Nagad, for direct payment with a transaction ID */
-return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,BOOK_CATS,REVIEWS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM};
+return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,BOOK_CATS,REVIEWS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM,SOCIAL};
 })();

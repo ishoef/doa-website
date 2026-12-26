@@ -203,7 +203,7 @@ P.book = id => {
   <section class="band"><div class="wrap bd">${A.bookCover(b)}
     <div style="display:grid;gap:18px">
       <p class="lead" style="color:var(--ink)">${esc(tx(b.d))}</p>
-      <div class="chips">${(()=>{ const c=D.BOOK_CATS.find(x=>x[0]===b.cat); return c?`<span class="chip bcatchip">${esc(tx(c[1]))}</span>`:''; })()}<span class="chip">${t('author')}: ${esc(tx(D.AUTHOR))}</span><span class="chip">${t('pages',{n:b.pages})}</span>${b.real?`<span class="chip">${t('from_series')}</span>`:''}</div>
+      <div class="chips">${(()=>{ const c=D.BOOK_CATS.find(x=>x[0]===b.cat); return c?`<span class="chip bcatchip">${esc(tx(c[1]))}</span>`:''; })()}<span class="chip">${t('author')}: ${esc(tx(D.AUTHOR))}</span><span class="chip">${t('b_lang')}: ${esc(A.bookLang(b))}</span><span class="chip">${t('pages',{n:b.pages})}</span>${b.real?`<span class="chip">${t('from_series')}</span>`:''}</div>
       <h3>${t('choose_fmt')}</h3>
       <div style="display:grid;gap:10px" role="group">${opts.map(([v,pr,note],i)=>`<button type="button" class="opt" data-opt="${v}" aria-pressed="${i===0}"><span><b>${t(v)}</b><br><span class="small muted">${note}</span></span><span class="price">${pr}</span></button>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn${A.inCart('book',b.id)?' added':''}" type="button" id="addBook">${A.cartBtnInner('book',b.id)}</button><button class="btn gold" type="button" id="buyBook">${t('buy_now')}</button>${A.bookPreview?`<a class="btn ghost" href="#lookinside" id="lookBtn">${esc(tx(['ভেতরে দেখুন','تصفّح الكتاب','Look inside']))}</a>`:''}</div>

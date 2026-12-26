@@ -241,7 +241,7 @@ P.admission = () => {
       <div class="field"><label for="aname">${t('a_name')} *</label><input id="aname" autocomplete="name" required></div>
       <div class="field"><label for="aemail">${t('a_email')}</label><input id="aemail" type="email" autocomplete="email"></div>
       <div class="field"><label for="awa">${t('a_wa')} *</label><input id="awa" type="tel" dir="ltr" autocomplete="tel" required><span class="hint">${t('a_wa_h')}</span></div>
-      <div class="field"><label for="acountry">${t('a_country')} *</label><select id="acountry" required><option value="">${t('a_pick')}</option>${COUNTRIES.map(c=>`<option value="${c}">${esc(region(c))}</option>`).join('')}</select></div>
+      <div class="field"><label for="acountry">${t('a_country')} *</label><select id="acountry" required><option value="">${t('a_pick')}</option>${A.countryOptions('')}</select></div>
       <div class="field full"><label for="acourse">${t('a_course')} *</label><select id="acourse" required><option value="">${t('a_pick')}</option>${opts}</select></div>
       <div class="field full"><label for="anote">${t('a_note')}</label><textarea id="anote"></textarea></div>
       <div class="field full"><button class="btn gold" type="submit">${t('a_send')}</button><p class="small muted">${t('adm_hint')}</p></div>
@@ -364,6 +364,7 @@ P.contact = () => ({ title:t('contact'), h: A.ph(t('contact'), t('c_lead2'), 'ت
         <div class="card cinfo"><h3 style="margin:0 0 6px">${t('c_about_h')}</h3>
           <p class="muted" style="margin:0">${t('c_about_d')}</p>
           <ul><li>${I.globe}<span>${t('c_online')}</span></li><li>${I.users}<span>${t('c_countries')}</span></li><li>${I.book}<span>${t('c_langs')}</span></li></ul></div>
+        <div class="card cinfo"><h3 style="margin:0 0 10px">${t('follow')}</h3>${A.socialRow('soc-big')}</div>
         <div class="card cinfo"><h3 style="margin:0 0 10px">${t('c_quick')}</h3>
           <div class="qlinks"><a href="#faq">${I.info}<span>${t('faq')}</span></a><a href="#admission">${I.award}<span>${t('admission')}</span></a><a href="#verify">${I.check}<span>${t('verify')}</span></a><a href="#tutors">${I.user}<span>${t('tutors')}</span></a></div></div>
       </div>
