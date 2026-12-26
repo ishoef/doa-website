@@ -447,6 +447,9 @@ window.PROJ_CARD = p => {
     </div></article>`;
 };
 let DN = {type:'sadaqah', freq:'once', amt:null, proj:'general'};
+/* Read a number typed with Bangla, Arabic or Latin digits, with commas */
+const numIn = s => { s = String(s||'').trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/[,،٬\s]/g,''); const n = parseFloat(s); return isFinite(n) && n>0 ? n : 0; };
+const ZN = {basis:'silver', grams:{gold:87.48, silver:612.36}, ppg:{gold:'', silver:''}};
 P.donate = () => {
   const pre = A.getPreset(); if(pre.proj){ DN.proj=pre.proj; DN.type='sadaqah'; } if(pre.zakat){ DN.type='zakat'; DN.amt=pre.zakat; }
   if(pre.amt>0){ DN.amt = A.currency()==='BDT' ? pre.amt : Math.max(1, Math.round(pre.amt/120)); }
@@ -459,8 +462,8 @@ P.donate = () => {
         ${['zakat','sadaqah','general'].map(k=>`<button type="button" class="opt" data-dt="${k}" aria-pressed="${DN.type===k}"><span><b>${t(k)}</b><br><span class="small muted">${t(k+'_d')}</span></span></button>`).join('')}</div></div>
       <div class="seg" role="group">${['once','monthly'].map(k=>`<button type="button" data-df="${k}" aria-pressed="${DN.freq===k}">${t(k)}</button>`).join('')}</div>
       <div><h3 style="margin-block-end:12px">${t('amount')}</h3><div class="slots" style="grid-template-columns:repeat(4,minmax(0,1fr))">${presets.map(n=>`<button type="button" data-da="${n}" aria-pressed="${DN.amt===n}">${fmtAmt(n)}</button>`).join('')}</div>
-        <div class="field" style="margin-block-start:10px"><label for="damt" class="small">${t('other_amt')} (${bd?'৳':'$'})</label><input id="damt" type="number" min="1" inputmode="numeric" value="${DN.amt && !presets.includes(DN.amt)?DN.amt:''}"></div></div>
-      <div class="field"><label for="dproj">${t('projects')}</label><select id="dproj"><option value="general">${t('general')}</option>${D.PROJECTS.map(p=>`<option value="${p.id}" ${DN.proj===p.id?'selected':''}>${esc(tx(p.t))}</option>`).join('')}</select></div>
+        <div class="field" style="margin-block-start:10px"><label for="damt" class="small">${t('other_amt')} (${bd?'৳':'$'})</label><input id="damt" type="text" inputmode="decimal" autocomplete="off" value="${DN.amt && !presets.includes(DN.amt)?DN.amt:''}"></div></div>
+      <div class="field"><label for="dproj">${t('projects')}</label><select id="dproj"><option value="general">${t('general')}</option>${D.PROJECTS.map(p=>`<option value="${p.id}" data-noz="${p.zakat===false?1:''}" ${DN.proj===p.id?'selected':''}>${esc(tx(p.t))}</option>`).join('')}</select><span class="hint" id="dprojh" hidden>${tx(['যাকাতের টাকা শুধু যাকাতের উপযুক্ত প্রকল্পে যায়।','تُصرف الزكاة في المشاريع المستحقة لها فقط.','Zakat goes only to projects where zakat may be spent.'])}</span></div>
       <div><h3 style="margin-block-end:12px">${t('co_method')}</h3>
         <div class="methods">${(()=>{ const M=A.PAY_METHODS||[]; const L=bd?M:[...M.filter(x=>!x.bd),...M.filter(x=>x.bd)]; return L.map((x,i)=>`<label><input type="radio" name="dmeth" value="${x.id}" ${i===0?'checked':''}><span class="mk" style="background:${x.col}">${x.manual?'TrxID':esc(x.name.split(' ')[0])}</span><b>${esc(x.manual?t('man_name'):x.name)}</b><span>${t('m_'+x.id)}</span></label>`).join(''); })()}</div>
         <div class="paybox on" id="dinfo" style="margin-block-start:12px"></div>
@@ -476,7 +479,14 @@ P.donate = () => {
       <p class="small muted" id="dnote"></p>
     </form>
     <div class="card" id="zcalc" style="display:grid;gap:14px"><h3 style="margin:0">${t('zcalc')}</h3><p class="muted small">${t('zc_lead')}</p>
-      <div class="form">${['zc_cash','zc_gold','zc_biz','zc_recv','zc_debt','zc_nisab'].map(k=>`<div class="field"><label for="${k}" class="small">${t(k)} (${bd?'৳':'$'})</label><input id="${k}" type="number" min="0" inputmode="decimal" placeholder="0"></div>`).join('')}</div>
+      <div class="form">${['zc_cash','zc_gold','zc_inv','zc_biz','zc_recv','zc_debt'].map(k=>`<div class="field"><label for="${k}" class="small">${t(k)} (${bd?'৳':'$'})</label><input id="${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>`).join('')}</div>
+      <fieldset class="zn"><legend>${t('zc_nisab')}</legend>
+        <div class="seg" role="group" aria-label="${t('zc_nisab')}">${['silver','gold'].map(k=>`<button type="button" data-zb="${k}" aria-pressed="${ZN.basis===k}">${t('zc_b_'+k)}</button>`).join('')}</div>
+        <div class="form">
+          <div class="field"><label for="zc_ppg" class="small">${t('zc_ppg')} (${bd?'৳':'$'})</label><input id="zc_ppg" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div class="field"><label for="zc_g" class="small">${t('zc_grams')}</label><input id="zc_g" type="text" inputmode="decimal" autocomplete="off" value="${ZN.grams[ZN.basis]}"></div>
+          <div class="field full"><label for="zc_nisab" class="small">${t('zc_nisab')} (${bd?'৳':'$'})</label><input id="zc_nisab" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="hint" id="zc_nh"></span></div>
+        </div></fieldset>
       <div class="notice" id="zout" style="flex-direction:column;gap:6px"></div>
       <p class="small muted">${t('zc_ask')}</p></div>
   </div></section>
@@ -487,6 +497,10 @@ P.donate = () => {
       m.querySelectorAll('[data-dt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dt===DN.type));
       m.querySelectorAll('[data-df]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.df===DN.freq));
       m.querySelectorAll('[data-da]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.da===DN.amt));
+      const sel = m.querySelector('#dproj'), isZ = DN.type==='zakat';
+      sel.querySelectorAll('option[data-noz="1"]').forEach(o=>{ o.disabled = isZ; });
+      if(isZ && sel.selectedOptions[0] && sel.selectedOptions[0].disabled){ sel.value='general'; DN.proj='general'; }
+      m.querySelector('#dprojh').hidden = !isZ;
       const meth = (A.PAY_METHODS||[]).find(x=>x.id===m.querySelector('input[name=dmeth]:checked')?.value) || {};
       m.querySelector('#dman').hidden = !meth.manual;
       m.querySelector('#dinfo').hidden = !!meth.manual;
@@ -501,9 +515,10 @@ P.donate = () => {
       const a=e.target.closest('[data-dt]'), f=e.target.closest('[data-df]'), n=e.target.closest('[data-da]');
       if(a) DN.type=a.dataset.dt; if(f) DN.freq=f.dataset.df; if(n){ DN.amt=+n.dataset.da; m.querySelector('#damt').value=''; }
       if(a||f||n) upd();
-      if(e.target.closest('#zpay')){ DN.type='zakat'; DN.amt=+e.target.closest('#zpay').dataset.v; upd(); m.querySelector('#dform').scrollIntoView({behavior:'smooth'}); }
+      if(e.target.closest('#zpay')){ DN.type='zakat'; DN.amt=+e.target.closest('#zpay').dataset.v; m.querySelector('#damt').value = presets.includes(DN.amt)?'':DN.amt; upd(); m.querySelector('#dform').scrollIntoView({behavior:'smooth'}); m.querySelector('#dgo').focus({preventScroll:true}); }
+      const zb=e.target.closest('[data-zb]'); if(zb){ ZN.basis=zb.dataset.zb; m.querySelectorAll('[data-zb]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zb===ZN.basis)); m.querySelector('#zc_g').value=ZN.grams[ZN.basis]; m.querySelector('#zc_ppg').value=ZN.ppg[ZN.basis]; const nf=m.querySelector('#zc_nisab'); nf.dataset.auto='1'; if(!ZN.ppg[ZN.basis]) nf.value=''; zc(); }
     });
-    m.querySelector('#damt').addEventListener('input', e => { DN.amt = +e.target.value || null; upd(); });
+    m.querySelector('#damt').addEventListener('input', e => { DN.amt = numIn(e.target.value) || null; upd(); });
     m.querySelector('#dproj').addEventListener('change', e => { DN.proj = e.target.value; });
     m.querySelector('#dform').addEventListener('submit', e => { e.preventDefault();
       let man = null;
@@ -520,14 +535,23 @@ P.donate = () => {
       A.modal(`<h3>${man?t('man_done'):t('don_title')}</h3><p class="muted" style="white-space:pre-line;margin-block-end:12px">${esc(msg)}</p><p class="small muted">${man?t('man_done_don2'):t('co_demo_n')}</p>
         <div class="acts"><button class="btn ghost" data-close>${t('close')}</button><a class="btn" href="${A.waLink(msg)}" target="_blank" rel="noopener">${t('t_send')}</a></div>`);
     });
-    const zc = () => {
-      const v = k => Math.max(0, +m.querySelector('#'+k).value || 0);
-      const net = v('zc_cash')+v('zc_gold')+v('zc_biz')+v('zc_recv')-v('zc_debt'), nis=v('zc_nisab');
+    const zc = e => {
+      const v = k => numIn(m.querySelector('#'+k).value);
+      const nf = m.querySelector('#zc_nisab'), ppg = v('zc_ppg'), g = v('zc_g');
+      if(e && e.target && e.target.id==='zc_g' && g) ZN.grams[ZN.basis] = g;
+      if(e && e.target && e.target.id==='zc_ppg') ZN.ppg[ZN.basis] = m.querySelector('#zc_ppg').value;
+      if(e && e.target && e.target.id==='zc_nisab') nf.dataset.auto = nf.value.trim() ? '' : '1';
+      if(ppg && g && nf.dataset.auto!==''){ nf.value = Math.round(ppg*g*100)/100; nf.dataset.auto='1'; }
+      m.querySelector('#zc_nh').textContent = (ppg && g && nf.dataset.auto==='1') ? `${num(g)} ${t('zc_g_u')} × ${fmtAmt(ppg)}` : '';
+      const assets = v('zc_cash')+v('zc_gold')+v('zc_inv')+v('zc_biz')+v('zc_recv'), debt = v('zc_debt');
+      const net = Math.max(0, assets - debt), nis = v('zc_nisab');
       const out = m.querySelector('#zout');
-      if(!nis){ out.innerHTML = `<span>${t('zc_nisab')}: —</span>`; return; }
-      if(net < nis){ out.innerHTML = `<b>${t('zc_due')}: ${fmtAmt(0)}</b><span>${t('zc_below')}</span>`; return; }
-      const z = Math.round(net*0.025*100)/100;
-      out.innerHTML = `<b style="font-size:22px;color:var(--brand-ink)">${t('zc_due')}: ${fmtAmt(z)}</b><span>${fmtAmt(Math.round(net))} × 2.5%</span><button type="button" class="btn sm" id="zpay" data-v="${Math.round(z)}" style="align-self:flex-start">${t('zc_pay')}</button>`;
+      const rows = `<span>${t('zc_total')}: ${fmtAmt(Math.round(assets*100)/100)}${debt?` − ${fmtAmt(Math.round(debt*100)/100)} = <b>${fmtAmt(Math.round(net*100)/100)}</b>`:''}</span>`;
+      if(!assets){ out.innerHTML = `<span>${t('zc_start')}</span>`; return; }
+      if(!nis){ out.innerHTML = rows + `<span>${t('zc_need_n')}</span>`; return; }
+      if(net < nis){ out.innerHTML = rows + `<b>${t('zc_due')}: ${fmtAmt(0)}</b><span>${t('zc_below')}</span>`; return; }
+      const exact = net*0.025, z = bd ? Math.ceil(exact) : Math.ceil(exact*100)/100;
+      out.innerHTML = rows + `<b style="font-size:22px;color:var(--brand-ink)">${t('zc_due')}: ${fmtAmt(z)}</b><span>${fmtAmt(Math.round(net*100)/100)} × ${num(2.5)}%</span><button type="button" class="btn sm" id="zpay" data-v="${bd?z:Math.ceil(exact)}" style="align-self:flex-start">${t('zc_pay')}</button>`;
     };
     m.querySelector('#zcalc').addEventListener('input', zc); zc(); upd();
   }};
