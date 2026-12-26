@@ -9,7 +9,14 @@ window.APP.preset = v => { preset = v; };
 const myTz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Dhaka'; }catch(e){ return 'Asia/Dhaka'; } };
 let tz = A.store.get('tz', null) || myTz();
 function occ(d,h,mi){ return new Date(Date.UTC(2026,11,20+d,h-6,mi)); } // 20 Dec 2026 is a Sunday
-function fmtTime(date, zone=tz){ return new Intl.DateTimeFormat(A.LOCALE(),{hour:'numeric',minute:'2-digit',timeZone:zone}).format(date); }
+function fmtTime(date, zone=tz){
+  if(A.lang()==='bn'){ /* Bangla: 'রাত ৯:০০', not '৯:০০ PM' */
+    const pt = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:zone}).formatToParts(date);
+    const h = +pt.find(x=>x.type==='hour').value % 24, mi = pt.find(x=>x.type==='minute').value;
+    const part = h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত';
+    return part+' '+num(h%12||12)+':'+num(+mi[0])+num(+mi[1]);
+  }
+  return new Intl.DateTimeFormat(A.LOCALE(),{hour:'numeric',minute:'2-digit',timeZone:zone}).format(date); }
 function wdayIdx(date, zone=tz){ const s=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:zone}).format(date); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(s); }
 function wdayName(i, style='long'){ return new Intl.DateTimeFormat(A.LOCALE(),{weekday:style,timeZone:'UTC'}).format(new Date(Date.UTC(2026,11,20+i,12))); }
 function classTimes(c, zone=tz){
@@ -18,7 +25,7 @@ function classTimes(c, zone=tz){
 }
 function timeLine(c){
   const ts = classTimes(c); if(!ts.length) return t('self_paced');
-  return ts.map(x=>wdayName(x.d,'short')).join(', ') + ' · ' + ts[0].time;
+  return ts.map(x=>wdayName(x.d,'short')).join(A.lang()==='ar'?'، ':', ') + ' · ' + ts[0].time;
 }
 window.APP.classTimes = classTimes; window.APP.wdayName = wdayName; window.APP.timeLine = timeLine; window.APP.tz = () => tz; window.APP.setTz = z => { tz = z; A.store.set('tz', z); }; window.APP.myTz = myTz;
 
@@ -46,7 +53,7 @@ P.home = () => {
         <div class="chips3">
           <div><span>${t('starts')}</span><b>${esc(tx(A.course('arabic-level-2').starts))}</b></div>
           <div><span>${t('class_time')}</span><b>${t('night_time')}</b></div>
-          <div><span>${t('first20_l')}</span><b>${money(3570,null) || money(null,36)}</b></div>
+          <div><span>${t('first20_l')}</span><b>${(p=>p?money(p.bdt,p.usd):'')(A.promo(A.course('arabic-level-2')))}</b></div>
         </div></div>
       <div class="stack"><div class="back"></div>
         <div class="frame"><div class="slides" id="hslides">${['p-level2','p-teacher','p-admission','p-group'].map(n=>`<img src="img/posters/${n}.jpg" alt="" width="720" height="900" loading="eager">`).join('')}</div></div>
@@ -85,6 +92,7 @@ P.home = () => {
   <section class="band"><div class="wrap">
     <div class="sec-head"><div><h2>${t('teach_title')}</h2><p class="lead">${t('teach_lead')}</p></div><a class="btn ghost" href="#teachers">${t('see_all')}</a></div>
     <div class="tgrid">${D.TEACHERS.slice(0,4).map(teacherCard).join('')}</div>${A.sampleNote()}</div></section>
+  ${A.reviewsSection?A.reviewsSection():''}
   <section class="band"><div class="wrap split">
     <div><h2>${t('don_title')}</h2><p class="lead" style="margin-block:14px 24px">${t('don_lead')}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#donate">${t('donate')}</a><a class="btn ghost" href="#project-${proj.id}">${esc(tx(proj.t))}</a></div></div>
@@ -177,7 +185,7 @@ P.program = id => {
   <section class="band"><div class="wrap prog-hero">
     <div><h2 style="margin-block-end:18px">${t('prog_path')}</h2>
       <ol class="path" style="padding:0;margin:0">${p.path.map(([h,d],i)=>`<li class="${i===0?'on':''}"><em>${num(i+1)}</em><b>${esc(tx(h))}</b><span>${esc(tx(d))}</span></li>`).join('')}</ol>
-      ${p.id==='arabic'?`<div class="notice" style="margin-block-start:18px">${I.award}<span>${t('diploma_note')}</span></div>`:''}
+      ${p.id==='arabic'?`<div class="notice" style="margin-block-start:18px">${I.award}<span>${t('diploma_note')}</span></div><a class="lt-link" href="#placement" style="margin-block-start:12px">${I.quiz}<span>${t('lt_which')}</span></a>`:''}
       <h3 style="margin-block:28px 12px">${t('subjects')}</h3><div class="chips">${p.subjects.map(s=>`<span class="chip" style="font-size:15px;padding:6px 14px">${esc(tx(s))}</span>`).join('')}</div></div>
     <aside><div class="facts">
       <div><span>${t('credential')}</span><b>${esc(tx(p.credential))}</b></div><div><span>${t('duration')}</span><b>${esc(tx(p.length))}</b></div>
@@ -256,18 +264,31 @@ P.course = id => {
         <p style="margin-block-start:14px"><a class="link" href="#live">${t('live')}</a></p>` : `<div class="notice">${I.play}<span>${t('fmt_rec_d')}</span></div>`}</div>
     </div>
     <aside class="buy">${A.thumb(c)}<div class="in">
-      <div class="price" id="bprice">${money(c.bdt,c.usd)}</div>
-      ${c.plans?`<div class="small muted">${t('from_x',{x:money(Math.min(...c.plans.filter(p=>p[0]!=='two').map(p=>p[1])),Math.round(c.usd*.875))})}</div>`:''}
+      <div class="price" id="bprice">${A.priceHTML(c)}</div>
+      ${A.promo(c)?`<div class="small" style="color:var(--ok);font-weight:600">${t('pl_first20_n')}</div>`:c.plans?`<div class="small muted">${t('from_x',{x:money(Math.min(...c.plans.filter(p=>p[0]!=='two').map(p=>p[1])),Math.round(c.usd*.875))})}</div>`:''}
       <dl><dt>${t('format')}</dt><dd>${c.f==='live'?t('f_live'):t('f_rec')}</dd><dt>${t('length')}</dt><dd>${t('months',{n:c.m})}</dd>
-        <dt>${t('courses')}</dt><dd>${t('lessons',{n:c.les})}</dd><dt>${t('level')}</dt><dd>${t('lv'+c.lv)}</dd>
-        <dt>${t('class_time')}</dt><dd>${esc(timeLine(c))}</dd><dt>${t('starts')}</dt><dd>${c.starts?esc(tx(c.starts)):c.f==='live'?t('ask_start'):t('any_day')}</dd></dl>
+        <dt>${t('n_lessons')}</dt><dd>${t('lessons',{n:c.les})}</dd><dt>${t('level')}</dt><dd>${t('lv'+c.lv)}</dd>
+        <dt>${t('class_time')}</dt><dd>${esc(timeLine(c))}${c.sched?`<small class="tzn">${t('your_time')}</small>`:''}</dd><dt>${t('starts')}</dt><dd>${c.starts?esc(tx(c.starts)):c.f==='live'?t('ask_start'):t('any_day')}</dd></dl>
       <a class="btn gold block" href="#checkout-${c.id}">${t('enroll')}</a>
       <button class="btn ghost block${A.inCart('course',c.id)?' added':''}" type="button" data-add="course|${c.id}">${A.cartBtnInner('course',c.id)}</button>
       <a class="link small" href="#learn-${c.id}" style="align-self:center">${t('preview_course')}</a>
+      ${/^arabic-level-/.test(c.id)?`<a class="lt-link" href="#placement">${I.quiz}<span>${t('lt_which')}</span></a>`:''}
     </div></aside>
+    <div class="buybar" id="buybar" aria-hidden="true"><div class="bb-p"><b>${A.priceHTML(c)}</b><small>${esc(tx(c.t))}</small></div><a class="btn gold" href="#checkout-${c.id}" tabindex="-1">${t('enroll')}</a></div>
   </div></section>
+  ${A.reviewsSection?A.reviewsSection(c.id):''}
   ${related.length?`<section class="band paper"><div class="wrap"><h2 style="margin-block-end:24px">${t('related')}</h2><div class="grid">${related.map(A.courseCard).join('')}</div></div></section>`:''}`,
   on(m){
+    /* phones: a price + enrol bar stays at the bottom until the price box itself is on screen */
+    const bar = m.querySelector('#buybar'), box = m.querySelector('aside.buy');
+    if(bar && box && 'IntersectionObserver' in window){
+      const io = new IntersectionObserver(([en]) => {
+        if(!bar.isConnected){ io.disconnect(); return; }
+        const show = !en.isIntersecting && en.boundingClientRect.top > 0 && matchMedia('(max-width:980px)').matches;
+        bar.classList.toggle('show', show); document.body.classList.toggle('bb-on', show);
+      });
+      io.observe(box);
+    }
     m.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
       m.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
       m.querySelectorAll('[data-pane]').forEach(x=>x.hidden = x.dataset.pane!==b.dataset.tab);

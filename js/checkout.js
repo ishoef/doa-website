@@ -11,6 +11,19 @@ const METHODS = [
 ];
 
 A.PAY_METHODS = METHODS;
+/* best guess at the visitor's country from the device time zone, so most people need not pick it */
+const TZ_C = {'Asia/Dhaka':'BD','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Karachi':'PK','Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Qatar':'QA','Asia/Kuwait':'KW','Asia/Muscat':'OM','Asia/Bahrain':'BH',
+  'Africa/Cairo':'EG','Asia/Kuala_Lumpur':'MY','Asia/Jakarta':'ID','Europe/London':'GB','Europe/Rome':'IT','Asia/Tokyo':'JP','America/Toronto':'CA','America/Vancouver':'CA'};
+function guessCountry(){ try{ const z=Intl.DateTimeFormat().resolvedOptions().timeZone||''; if(TZ_C[z]) return TZ_C[z]; if(/^Australia\//.test(z)) return 'AU'; if(/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit)/.test(z)) return 'US'; }catch(e){} return ''; }
+/* a WhatsApp number: digits only, 8 to 15 of them, with the country code (a Bangladeshi 01… number is accepted and given +880) */
+function cleanPhone(v, country){
+  let s = String(v||'').replace(/[\s\-().]/g,'');
+  if(/^00/.test(s)) s = '+'+s.slice(2);
+  if(country==='BD' && /^01\d{9}$/.test(s)) s = '+88'+s;
+  if(country==='EG' && /^01\d{9}$/.test(s)) s = '+2'+s;
+  return /^\+\d{8,15}$/.test(s) ? s : null;
+}
+A.cleanPhone = cleanPhone;
 function itemsFor(arg){
   if(arg==='cart') return A.cart().map(x=>{
     if(x.k==='course'){ const c=A.course(x.id); return c && {kind:'course', c, name:tx(c.t), sub:t('course'), bdt:c.bdt, usd:c.usd, q:1}; }
@@ -59,7 +72,7 @@ P.checkout = arg => {
           <div class="field"><label for="cname">${t('a_name')} *</label><input id="cname" autocomplete="name" required></div>
           <div class="field"><label for="cwa">${t('a_wa')} *</label><input id="cwa" type="tel" dir="ltr" autocomplete="tel" required><span class="hint">${t('a_wa_h')}</span></div>
           <div class="field"><label for="cemail">${t('a_email')}</label><input id="cemail" type="email" autocomplete="email"></div>
-          <div class="field"><label for="ccountry">${t('a_country')} *</label><select id="ccountry" required><option value="">${t('a_pick')}</option>${COUNTRIES.map(c=>`<option value="${c}">${esc(region(c))}</option>`).join('')}</select></div>
+          <div class="field"><label for="ccountry">${t('a_country')} *</label><select id="ccountry" required><option value="">${t('a_pick')}</option>${(gc=>COUNTRIES.map(c=>`<option value="${c}" ${c===gc?'selected':''}>${esc(region(c))}</option>`).join(''))(guessCountry())}</select></div>
           ${ship?`<div class="field full"><label for="caddr">${t('co_addr')} *</label><textarea id="caddr" required style="min-height:80px"></textarea></div>`:''}
         </div></div>
       ${plans && plans.length>1 ? `<div class="stepcard"><h3><i>${num(2)}</i>${t('co_plan')}</h3><div class="plans">${plans.map((p,i)=>`<label><span class="pl"><input type="radio" name="cplan" value="${p.id}" ${i===(plans.length>2&&!progP?2:0)?'checked':''}><span><b>${p.label}</b>${p.note?`<small>${p.note}</small>`:''}</span></span><span class="price" style="font-size:17px">${money(p.now,p.nowUsd??p.usd)}</span></label>`).join('')}</div>
@@ -74,10 +87,20 @@ P.checkout = arg => {
       <div id="sumRows"></div>
       <button class="btn gold block" type="button" id="payBtn"></button>
       <p class="small muted" style="display:flex;gap:8px;align-items:flex-start"><span style="width:18px;height:18px;color:var(--khaki);flex:none">${I.lock}</span>${t('co_safe')}</p>
+      <p class="small muted" style="margin:0">${t('co_agree',{a:`<a href="#terms">${t('terms')}</a>`,b:`<a href="#refund">${t('refund')}</a>`})}</p>
     </div></aside>
   </div></section>`,
   on(m){
     const f = m.querySelector('#coForm');
+    /* signed in: fill in what the account already knows */
+    const u = window.DOA_AUTH && DOA_AUTH.user && DOA_AUTH.user();
+    if(u){ const md = u.user_metadata || {};
+      if(md.full_name && !f.querySelector('#cname').value) f.querySelector('#cname').value = md.full_name;
+      if(u.email && !f.querySelector('#cemail').value) f.querySelector('#cemail').value = u.email;
+      if(items[0].kind!=='kid' && (md.gender==='female'||md.gender==='male')){ const r=f.querySelector('#cwho-'+(md.gender==='female'?'sis':'bro')); if(r) r.checked = true; } }
+    const waEl = f.querySelector('#cwa');
+    const waHint = () => { let e=f.querySelector('#cwaErr'); if(!e){ e=document.createElement('span'); e.id='cwaErr'; e.className='lg-err'; e.setAttribute('role','alert'); waEl.after(e); } return e; };
+    waEl.addEventListener('blur', () => { if(!waEl.value.trim()) return; const ok=!!cleanPhone(waEl.value, f.querySelector('#ccountry').value); const e=waHint(); e.hidden=ok; e.textContent=ok?'':t('wa_bad'); waEl.setAttribute('aria-invalid',!ok); });
     const pick = n => f.querySelector(`input[name=${n}]:checked`)?.value;
     const sum = () => {
       let now, nowU, total, totalU, later = 0, laterU = 0, disc = 0, discU = 0;
@@ -113,10 +136,10 @@ P.checkout = arg => {
     m.querySelector('#payBtn').addEventListener('click', () => {
       const need = ['cname','cwa','ccountry', ...(ship?['caddr']:[])];
       let bad=null;
-      need.forEach(id=>{ const el=f.querySelector('#'+id); const ok=!!el.value.trim(); el.setAttribute('aria-invalid',!ok); el.style.borderColor=ok?'':'var(--live)'; if(!ok&&!bad) bad=el; });
+      need.forEach(id=>{ const el=f.querySelector('#'+id); let ok=!!el.value.trim(); if(ok && id==='cwa') ok=!!cleanPhone(el.value, f.querySelector('#ccountry').value); el.setAttribute('aria-invalid',!ok); el.style.borderColor=ok?'':'var(--live)'; if(!ok&&!bad) bad=el; });
       const mt0 = METHODS.find(x=>x.id===pick('cmeth'));
       if(!bad && mt0.manual){ ['mfrom','mtrx'].forEach(id=>{ const el=f.querySelector('#'+id); let ok=!!el.value.trim(); if(id==='mtrx') ok = /^[A-Za-z0-9]{6,20}$/.test(el.value.trim()); el.setAttribute('aria-invalid',!ok); el.style.borderColor=ok?'':'var(--live)'; if(!ok&&!bad) bad=el; }); }
-      if(bad){ bad.focus(); A.toast(bad.id==='mtrx'?t('man_trx_short'):t('required')); return; }
+      if(bad){ bad.focus(); A.toast(bad.id==='mtrx'?t('man_trx_short'):bad.id==='cwa'&&bad.value.trim()?t('wa_bad'):t('required')); if(bad.id==='cwa'&&bad.value.trim()){ const e=waHint(); e.hidden=false; e.textContent=t('wa_bad'); } return; }
       const s = sum(); const no = 'DOA-'+String(Date.now()).slice(-6);
       const man = s.method.manual ? {app:f.querySelector('#mapp').value, from:f.querySelector('#mfrom').value.trim(), trx:f.querySelector('#mtrx').value.trim().toUpperCase()} : null;
       const lines = items.map(x=>x.name).join(', ');

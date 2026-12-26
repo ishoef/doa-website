@@ -86,6 +86,7 @@ P.profile = () => {
 
 /* ---- Login ---- */
 let lTab = 'in';
+A.setLoginTab = v => { lTab = v==='new' ? 'new' : 'in'; };
 P.login = () => ({ title:t('login'), h:`<section class="auth">
   <div class="art">${A.pattern('lg-pat',56).replace('class="pat"','class="pat" style="position:absolute;inset:0;width:100%;height:100%;opacity:.07"')}
     <div style="position:relative"><p class="ar">طلب العلم فريضة على كل مسلم</p><h2 style="font-size:clamp(22px,2.4vw,30px)">${t('l_art')}</h2><p style="color:#AFBDCD;margin-block-start:8px">${t('l_art_src')}</p></div></div>
@@ -105,6 +106,7 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
     <div class="field"><label for="lpass">${t('l_pass')}</label><input id="lpass" type="password" autocomplete="${lTab==='new'?'new-password':'current-password'}">
       <span class="hint" data-new ${lTab==='new'?'':'hidden'}>${esc(tx(['কমপক্ষে ৮ অক্ষর, একটা সংখ্যা সহ।','٨ أحرف على الأقل مع رقم.','At least 8 characters, with a number.']))}</span></div>
     <div class="lg-msg" id="lMsg" role="status" hidden></div>
+    <p class="small muted" data-new ${lTab==='new'?'':'hidden'} style="margin:0">${t('l_agree',{a:`<a href="#terms">${t('terms')}</a>`,b:`<a href="#privacy">${t('privacy')}</a>`})}</p>
     <button class="btn block" type="submit" id="lgo">${lTab==='in'?t('l_go'):t('l_create')}</button>
     <a class="link small" href="#forgot" style="justify-self:start">${t('l_forgot')}</a>
     <div class="muted small" style="text-align:center">${t('or')}</div>
@@ -131,7 +133,7 @@ P.login = () => ({ title:t('login'), h:`<section class="auth">
       const go = m.querySelector('#lgo'); go.disabled = true; const was = go.textContent; go.textContent = tx(['একটু অপেক্ষা করুন…','لحظة من فضلك…','One moment…']);
       try{
         if(lTab==='new'){
-          const r = await AU.signUp(email, pw, { full_name:m.querySelector('#lname').value.trim(), gender:m.querySelector('#lgender').value, birth_date:m.querySelector('#lbirth').value });
+          const r = await AU.signUp(email, pw, { full_name:m.querySelector('#lname').value.trim(), gender:m.querySelector('#lgender').value, birth_date:m.querySelector('#lbirth').value, lang:A.lang() });
           if(r.in){ location.hash = '#profile'; return; }
           msg(tx(['অ্যাকাউন্ট খোলা হয়েছে। ','تم إنشاء الحساب. ','Your account is made. '])+tx(['এখন ','الآن ','Now '])+tx(['ইমেইলে পাঠানো লিংকে চেপে নিশ্চিত করুন, তারপর লগইন করুন।','اضغط الرابط في بريدك للتأكيد، ثم سجّل الدخول.','click the link we emailed you to confirm it, then log in.']), true);
           lTab = 'in'; m.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.lt==='in')); m.querySelectorAll('[data-new]').forEach(x=>x.hidden = true); was && (go.textContent = t('l_go')); go.disabled = false; return;

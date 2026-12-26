@@ -4,7 +4,7 @@
    An item with the same id changes that item; hidden:true takes it off the site; a new id adds it. */
 window.DOA_LIVE = (() => {
 const D = window.DOA, C = window.DOA_CONFIG || {};
-const LISTS = { programs:'PROGRAMS', courses:'COURSES', teachers:'TEACHERS', kids:'KIDS', books:'BOOKS', book_cats:'BOOK_CATS', projects:'PROJECTS' };
+const LISTS = { programs:'PROGRAMS', courses:'COURSES', teachers:'TEACHERS', kids:'KIDS', books:'BOOKS', book_cats:'BOOK_CATS', projects:'PROJECTS', reviews:'REVIEWS' };
 const SETTINGS = ['WHATSAPP','EMAIL','TELEGRAM','PAY_NUMBER','AUTHOR'];
 const KEY = 'doa_live';
 const base = JSON.parse(JSON.stringify(D));          /* the sample, kept so a removed override can come back */
@@ -15,6 +15,7 @@ const DEF = {                                           /* filled in for a brand
   KIDS:{ kc:'#FFD66B', ic:'book', age:[4,8], f:'live', les:0, bdt:0, usd:0, tch:'', t:['','',''], s:['','',''], u:[] },
   BOOKS:{ cat:'arabic', bc:'#153151', bk:'#D4AF5A', fmt:'ebook', ebdt:0, eusd:0, pages:0, ar:'كتاب', t:['','',''], sub:['','',''], d:['','',''] },
   PROJECTS:{ pc:'#1F4470', w:'خير', goal:0, raised:0, donors:0, t:['','',''], s:['','',''] },
+  REVIEWS:{ c:'', stars:5, ini:'', pc:'#94815F', name:['','',''], from:['','',''], txt:['','',''] },
   BOOK_CATS:{}
 };
 let info = { source:'sample', at:null, count:0 };

@@ -28,6 +28,9 @@ function money(bdt, usd){
   if(currency()==='BDT') return bdt==null ? '' : '৳'+num(bdt);
   return usd==null ? '' : (L===1 ? num(usd)+' $' : '$'+num(usd));
 }
+/* a 'first 20 students' price, if the course has one */
+const promo = c => { const f=(c&&c.plans||[]).find(p=>p[0]==='first20'); return f ? {bdt:f[1], usd:Math.round(f[1]*c.usd/c.bdt)} : null; };
+const priceHTML = c => { const p=promo(c); return p ? `<s class="was">${money(c.bdt,c.usd)}</s> ${money(p.bdt,p.usd)}` : money(c.bdt,c.usd); };
 const priceOf = (o,e) => currency()==='BDT' ? (e?o.ebdt:o.bdt) : (e?o.eusd:o.usd);
 
 /* ---------- icons ---------- */
@@ -139,7 +142,7 @@ function courseCard(c){
   return `<a class="cc" href="#course-${c.id}">${thumb(c)}
     <div class="in"><span class="prg">${esc(tx(p.short))}</span><h3>${esc(tx(c.t))}</h3>
     <div class="meta"><span>${I.play}${t('lessons',{n:c.les})}</span><span>${I.award}${t('lv'+c.lv)}</span></div>
-    <div class="foot"><span class="tch"><span class="ava" style="--pc:${tc.pc}">${esc(tc.ini)}</span>${esc(tx(tc.name))}</span><span class="price">${money(c.bdt,c.usd)}</span></div></div></a>`;
+    <div class="foot"><span class="tch"><span class="ava" style="--pc:${tc.pc}">${esc(tc.ini)}</span>${esc(tx(tc.name))}</span><span class="price">${priceHTML(c)}</span></div></div></a>`;
 }
 function bookCover(b){
   return `<div class="cover" style="--bc:${b.bc};--bk:${b.bk}"><span class="frame"></span>
@@ -231,7 +234,7 @@ function chrome(){
       <a class="icon-btn hide-sm" href="#profile" aria-label="${t('profile')}">${I.user}</a>
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="${t('menu')}" aria-expanded="false">${I.menu}</button>
     </div></div>`;
-  const all = ['home',...NAV,'live','teachers','profile','builder','verify','about','faq','contact'];
+  const all = ['home',...NAV,'live','teachers','placement','profile','builder','verify','about','faq','contact'];
   document.getElementById('drawer').innerHTML = `<div class="scrim" data-close></div><nav aria-label="${t('menu')}">
     <button class="icon-btn x" type="button" data-close aria-label="${t('close')}">${I.x}</button>
     ${all.map(k=>`<a href="#${k}" data-nav="${k}">${k==='builder'?t('builder'):t(k)}</a>`).join('')}
@@ -243,10 +246,10 @@ function chrome(){
       <p style="margin-block-start:14px"><a href="${waLink()}" target="_blank" rel="noopener" style="display:inline-flex;gap:8px;align-items:center"><span style="width:20px;height:20px;display:inline-flex">${I.wa}</span><span dir="ltr">${D.WHATSAPP}</span></a></p></div>
     <div><h4>${t('learn_h')}</h4>${['programs','courses','live','kidsland','tutors'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}</div>
     <div><h4>${t('academy_h')}</h4>${['about','teachers','store','donate','builder'].map(k=>`<a href="#${k}">${k==='builder'?t('builder'):t(k)}</a>`).join('')}</div>
-    <div><h4>${t('help_h')}</h4>${['admission','faq','verify','contact'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}
+    <div><h4>${t('help_h')}</h4>${['admission','placement','faq','verify','contact'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}
       <label class="small" for="curSel" style="display:block;margin-block:12px 6px">${t('currency')}</label>
       <select id="curSel" class="cursel"><option value="BDT">৳ BDT</option><option value="USD">$ USD</option></select></div>
-    <div class="legal"><span>${t('rights')}</span><span>${t('sample')}</span></div></div>`;
+    <div class="legal"><span>${t('rights')}</span><span class="legal-links">${['privacy','terms','refund'].map(k=>`<a href="#${k}">${t(k)}</a>`).join('')}</span><span>${t('sample')}</span></div></div>`;
   document.getElementById('curSel').value = currency();
   applyTheme(); saveCart();
 }
@@ -264,7 +267,7 @@ function render(){
   let out;
   try{ out = fn(arg) || PAGE.notfound(); }catch(e){ console.error(e); out = PAGE.notfound(); }
   const kids = !!out.kids;
-  document.body.classList.toggle('kids', kids);
+  document.body.classList.toggle('kids', kids); document.body.classList.remove('bb-on');
   const old = document.getElementById('app'), main = old.cloneNode(false); // fresh node drops the last page's listeners
   old.replaceWith(main);
   main.innerHTML = out.h;
@@ -312,6 +315,7 @@ const phObs = new MutationObserver(() => { if(phQueued) return; phQueued = true;
 function boot(){
   phObs.observe(document.body, {childList:true, subtree:true}); fillPlaceholders();
   document.addEventListener('click', e => {
+    const sk = e.target.closest('a.sr[href="#app"]'); if(sk){ e.preventDefault(); const m=document.getElementById('app'); m&&m.focus(); return; }
     const lb = e.target.closest('[data-lang]'); if(lb){ setLang(lb.dataset.lang); return; }
     if(e.target.closest('#themeBtn,#themeBtn2')){ cycleTheme(); return; }
     if(e.target.closest('#menuBtn')){ document.getElementById('drawer').classList.add('open'); document.querySelector('#drawer a')?.focus(); return; }
@@ -339,7 +343,7 @@ function boot(){
   }
 }
 
-return { ill, D, I, t, tx, num, esc, money, priceOf, currency, store, pattern, STAR, prog, course, teacher, kid, book,
+return { ill, D, I, t, tx, num, esc, money, priceOf, promo, priceHTML, currency, store, pattern, STAR, prog, course, teacher, kid, book,
   isTutor, teachesCourses, TEACH_KIND, thumb, courseCard, progCore, progExtra, progBonus, bookCover, bookCard, ph, waLink, sampleNote, addCart, inCart, markAdded, cartBtnInner, copyText, cart:()=>cart, setCart:c=>{cart=c;saveCart();},
   toast, modal, closeModal, render, boot, lang:()=>lang, L:()=>L, LOCALE:()=>LOCALE[L] };
 })();

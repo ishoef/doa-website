@@ -198,7 +198,7 @@ const COURSES = [
 ];
 
 const TEACHERS = [
-  { id:'t1', pc:'#153151', ini:'إ', name:['ইসমাইল নায়েফ','إسماعيل نايف','Ismail Nayef'], role:['প্রতিষ্ঠাতা, আরবি ভাষা','المؤسّس، اللغة العربية','Founder, Arabic language'],
+  { id:'t1', pc:'#153151', ini:'إ', name:['ইসমাইল নায়েফ','إسماعيل نائف','Ismail Nayef'], role:['প্রতিষ্ঠাতা, আরবি ভাষা','المؤسّس، اللغة العربية','Founder, Arabic language'],
     bio:['Ad-Dirasah Online Academy-র প্রতিষ্ঠাতা। আরবি ভাষার লেভেল কোর্সগুলো পরিচালনা করেন।','مؤسّس أكاديمية الدراسة أونلاين، ويشرف على مستويات اللغة العربية.','Founder of Ad-Dirasah Online Academy. Leads the Arabic level courses.'], langs:['বাংলা, আরবি','البنغالية، العربية','Bangla, Arabic'], rate:12, real:true, teach:'both' },
   { id:'t2', pc:'#13524F', ini:'ع', name:['উস্তাদ আব্দুল্লাহ আল-মামুন','الأستاذ عبد الله المأمون','Ustadh Abdullah Al-Mamun'], role:['তাজবীদ ও তাফসীর','التجويد والتفسير','Tajwid and tafsir'],
     bio:['তাজবীদ ও তিলাওয়াত শেখান, শুরু থেকে তারতীল পর্যন্ত।','يعلّم التجويد والتلاوة من البداية حتى الترتيل.','Teaches tajwid and recitation from the first letters to fluent tartil.'], langs:['বাংলা, আরবি, English','البنغالية، العربية، الإنجليزية','Bangla, Arabic, English'], rate:10, teach:'both' },
@@ -279,7 +279,19 @@ const BOOKS = [
 // Book categories, in the order they show on the Books page
 const BOOK_CATS = [['arabic',['আরবি ভাষা','اللغة العربية','Arabic language']],['quran',['কুরআন','القرآن','Qur\'an']],['dua-adab',['দোয়া ও আদব','الأدعية والآداب','Duas and manners']],['sayings',['আলেমদের বাণী ও চিন্তা','أقوال العلماء والفكر','Scholars\' sayings']]];
 
-const AUTHOR = ['ইসমাইল নায়েফ','إسماعيل نايف','Ismail Nayef'];
+const AUTHOR = ['ইসমাইল নায়েফ','إسماعيل نائف','Ismail Nayef'];
+
+// Student reviews. These are SAMPLES (sample:true shows a 'Sample' tag); real ones come from DOA Course Manager.
+const REVIEWS = [
+  { id:'r1', sample:true, c:'arabic-level-1', stars:5, ini:'ভ', pc:'#153151', name:['নমুনা শিক্ষার্থী (ভাই)','طالب (مثال)','Sample student (brother)'], from:['বাংলাদেশ','بنغلاديش','Bangladesh'],
+    txt:['হরফ দিয়ে শুরু করে চার মাসে ছোট বাক্য নিজে পড়তে পারছি। প্রতিটা ক্লাসের রেকর্ডিং থাকায় কাজের দিনেও পিছিয়ে পড়িনি।','بدأت من الحروف، وبعد أربعة أشهر صرت أقرأ جملًا قصيرة بنفسي. التسجيلات ساعدتني ألا أتأخر.','I started from the letters and after four months I can read short sentences myself. The recordings kept me on track on busy days.'] },
+  { id:'r2', sample:true, c:'arabic-level-1', stars:5, ini:'ব', pc:'#94815F', name:['নমুনা শিক্ষার্থী (বোন)','طالبة (مثال)','Sample student (sister)'], from:['সৌদি আরব','السعودية','Saudi Arabia'],
+    txt:['বোনদের আলাদা ক্লাস থাকায় নিশ্চিন্তে প্রশ্ন করতে পেরেছি। উস্তাদ নাহুর কঠিন জিনিসও সহজ উদাহরণ দিয়ে বোঝান।','وجود دروس خاصة بالأخوات جعلني أسأل براحة، والأستاذ يشرح النحو بأمثلة سهلة.','Separate classes for sisters let me ask questions freely. The teacher explains hard grammar with simple examples.'] },
+  { id:'r3', sample:true, c:'tajwid-recitation', stars:5, ini:'ক', pc:'#1F4470', name:['নমুনা শিক্ষার্থী (ভাই)','طالب (مثال)','Sample student (brother)'], from:['মালয়েশিয়া','ماليزيا','Malaysia'],
+    txt:['প্রতিটা তিলাওয়াত শুনে শিক্ষক আলাদা করে ভুল ধরিয়ে দেন। মাখরাজ নিয়ে আমার অনেক দিনের সমস্যা ঠিক হয়েছে।','المعلّم يستمع لتلاوة كل طالب ويصحّح أخطاءه، وتحسّنت مخارج حروفي كثيرًا.','The teacher listens to each recitation and corrects it. My long-standing makharij problems are fixed.'] },
+  { id:'r4', sample:true, c:'faith-modern-world', stars:4, ini:'ই', pc:'#2E5E4E', name:['নমুনা শিক্ষার্থী (ভাই)','طالب (مثال)','Sample student (brother)'], from:['যুক্তরাজ্য','المملكة المتحدة','United Kingdom'],
+    txt:['আজকের প্রশ্নগুলোর উত্তর কুরআন-সুন্নাহ থেকে পরিষ্কারভাবে পেয়েছি। ক্লাসের সময়টা আমার দেশের সময়ে দেখায়, সুবিধা হয়েছে।','وجدت أجوبة واضحة من الكتاب والسنة لأسئلة اليوم، وظهور الوقت بتوقيت بلدي سهّل عليّ.','I found clear answers from the Qur\'an and Sunnah to today\'s questions. Seeing class times in my own time zone helped.'] }
+];
 
 // Sample student for the profile page
 const STUDENT = {
@@ -320,5 +332,5 @@ const AVAIL = {
 const EMAIL = 'addirasahonlineacademy@gmail.com';
 const TELEGRAM = 'https://t.me/ad_dirasah';
 const PAY_NUMBER = '+8801885289951'; /* bKash and Nagad, for direct payment with a transaction ID */
-return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,BOOK_CATS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM};
+return {PROJECTS,PROGRAMS,COURSES,TEACHERS,KIDS,BOOKS,BOOK_CATS,REVIEWS,AUTHOR,STUDENT,WHATSAPP,PAY_NUMBER,AVAIL,EMAIL,TELEGRAM};
 })();
