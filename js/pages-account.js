@@ -318,7 +318,14 @@ P.about = () => ({ title:t('about'), h: A.ph(t('about'), t('ab_lead'), 'الدر
   ${abSection()}
   <section class="band navy"><div class="wrap"><p class="quote">وَقُل رَّبِّ زِدْنِي عِلْمًا</p><p class="quote-src">${t('ayah_src')}</p>
     <div class="world"><div><b>${esc(tx(['৬,০০০+','٦٬٠٠٠+','6,000+']))}</b><span>${esc(tx(['শিক্ষার্থী আমাদের সাথে পড়ছেন','طالب وطالبة يدرسون معنا','students learning with us']))}</span></div><div><b>${t('world_n')}</b><span>${t('f_countries')}</span></div><div><b>${num(4)}</b><span>${t('f_programs')}</span></div><div><b>${num(3)}</b><span>${t('f_langs')}</span></div></div></div></section>
-  <section class="band"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#teachers">${t('teachers')}</a><a class="btn ghost" href="#programs">${t('programs')}</a><a class="btn ghost" href="#contact">${t('contact')}</a></div></section>` });
+  <section class="band ab-end"><div class="wrap"><div class="ab-cta">
+    <div class="ab-cta-in">
+      <span class="eyebrow">${esc(tx(['আপনার পথচলা','رحلتك تبدأ هنا','Your journey']))}</span>
+      <h2>${esc(tx(['জ্ঞানের এই পথে আমাদের সঙ্গী হোন','كن رفيقنا في طريق العلم','Walk this path of knowledge with us']))}</h2>
+      <p>${esc(tx(['প্রোগ্রাম বেছে নিন, লেভেল টেস্ট দিয়ে নিজের জায়গা জানুন, অথবা সরাসরি আমাদের সাথে কথা বলুন।','اختر برنامجك، واعرف مستواك باختبار قصير، أو تحدّث معنا مباشرة.','Choose a program, find your level with a short test, or talk to us directly.']))}</p>
+      <div class="ab-cta-b"><a class="btn gold" href="#programs">${t('programs')}</a><a class="btn light" href="#placement">${t('placement')}</a><a class="btn light" href="${A.waLink()}" target="_blank" rel="noopener">${I.wa}${esc(tx(['হোয়াটসঅ্যাপে কথা বলুন','تحدّث عبر واتساب','Chat on WhatsApp']))}</a></div>
+      <div class="ab-cta-l"><a href="#teachers">${t('teachers')}</a><a href="#faq">${t('faq')}</a><a href="#contact">${t('contact')}</a></div>
+    </div></div></div></section>` });
 
 P.faq = () => ({ title:t('faq'), h: A.ph(t('faq'), '', '؟', [[null,t('faq')]]) + `
   <section class="band"><div class="wrap faq" style="max-width:860px">${[1,2,3,4,5,6].map(i=>`<details ${i===1?'open':''}><summary>${t('q'+i)}</summary><p>${t('a'+i)}</p></details>`).join('')}

@@ -1585,3 +1585,16 @@ html[dir=rtl] .rw-bk-art .cover{transform:rotate(3deg)}
 .pf-gi svg{width:32px;height:32px}
 .pf-ga{display:grid;gap:10px;width:100%}
 button.link{background:none;border:0;border-block-end:1.5px solid var(--khaki);padding:0;cursor:pointer;font:inherit;font-weight:600;color:var(--brand-ink)}
+/* v78: About page closing section */
+.ab-end{padding-block:clamp(48px,7vw,88px)}
+.ab-cta{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(28px,5vw,56px) clamp(22px,5vw,64px);text-align:center;box-shadow:var(--shadow)}
+.ab-cta::before{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb,var(--khaki) 35%,transparent);border-radius:20px;pointer-events:none}
+.ab-cta-in{position:relative;max-width:680px;margin-inline:auto;display:grid;gap:14px;justify-items:center}
+.ab-cta .eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--kh-ink,#7A6644);background:color-mix(in srgb,var(--khaki) 14%,transparent);padding:5px 14px;border-radius:999px}
+.ab-cta h2{margin:0;font-size:clamp(26px,3.4vw,38px);color:var(--brand-ink)}
+.ab-cta p{margin:0;color:var(--ink-2);font-size:clamp(16px,1.6vw,18px);line-height:1.7}
+.ab-cta-b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-block-start:8px}
+.ab-cta-b .btn svg{width:20px;height:20px}
+.ab-cta-l{display:flex;gap:6px 22px;flex-wrap:wrap;justify-content:center;font-size:15px}
+.ab-cta-l a{color:var(--brand-ink);font-weight:600;text-decoration:none;border-block-end:1.5px solid var(--khaki)}
+@media (max-width:520px){.ab-cta-b .btn{flex:1 1 100%}}
