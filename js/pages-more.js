@@ -432,7 +432,7 @@ window.PROJ_CARD = p => {
   const segs = 20, on = Math.round(segs*pct/100);
   return `<article class="dcard">
     <div class="dtop">
-      <span class="dtag">${t('sadaqah')} · ${t('zakat')}</span>
+      <span class="dtag">${p.zakat===false?t('sadaqah'):t('sadaqah')+' · '+t('zakat')}</span>
       <span class="dword" lang="ar">${esc(p.w)}</span>
       <div class="dbox"><h3>${esc(tx(p.t))}</h3></div>
       <div class="dcorner"><b>${num(dl)}</b><small>${t('days_left')}</small></div>
@@ -449,6 +449,7 @@ window.PROJ_CARD = p => {
 let DN = {type:'sadaqah', freq:'once', amt:null, proj:'general'};
 P.donate = () => {
   const pre = A.getPreset(); if(pre.proj){ DN.proj=pre.proj; DN.type='sadaqah'; } if(pre.zakat){ DN.type='zakat'; DN.amt=pre.zakat; }
+  if(pre.amt>0){ DN.amt = A.currency()==='BDT' ? pre.amt : Math.max(1, Math.round(pre.amt/120)); }
   const bd = A.currency()==='BDT', presets = bd ? [500,1000,2500,5000] : [10,25,50,100];
   const fmtAmt = n => bd ? money(n,null) : money(null,n);
   return { title:t('donate'), h: A.ph(t('don_title'), t('don_lead'), 'صدقة', [[null,t('donate')]]) + `
@@ -533,18 +534,60 @@ P.donate = () => {
 };
 P.project = id => {
   const p = D.PROJECTS.find(x=>x.id===id); if(!p) return null;
+  const L = arr => esc(tx(arr));
   const pct = Math.min(100, Math.round(p.raised/p.goal*100));
+  const dl = Math.max(0, Math.ceil((new Date(p.ends+'T23:59:59') - new Date())/864e5));
+  const left = Math.max(0, p.goal - p.raised);
+  const impact = (p.impact && p.impact.length) ? p.impact : (p.unit ? [p.unit] : []);
+  const kinds = p.zakat===false ? [t('sadaqah'), t('general')] : [t('zakat'), t('sadaqah'), t('general')];
+  const others = D.PROJECTS.filter(o=>o.id!==p.id);
+  const sec = (h,body,cls='') => `<div class="pj-sec ${cls}"><h2>${h}</h2>${body}</div>`;
+  const about = (p.about||[]).map(x=>`<p>${L(x)}</p>`).join('') || `<p>${L(p.s)}</p>`;
+  const budget = (p.budget||[]).length ? sec(L(['টাকা কোথায় খরচ হয়','أين تُصرف التبرعات','Where the money goes']),
+    `<ul class="pj-budget">${p.budget.map(([n,v])=>`<li><div class="pj-bl"><span>${L(n)}</span><b>${num(v)}%</b></div><div class="bar"><i style="width:${v}%"></i></div></li>`).join('')}</ul>`) : '';
+  const who = (p.who||[]).length ? sec(L(['কারা উপকৃত হন','من يستفيد','Who it helps']),
+    `<ul class="pj-who">${p.who.map(x=>`<li>${I.check||'✓'}<span>${L(x)}</span></li>`).join('')}</ul>`) : '';
+  const ups = (p.updates||[]).length ? sec(L(['সাম্প্রতিক খবর','آخر الأخبار','Latest news']),
+    `<ol class="pj-ups">${p.updates.map(([d,x])=>`<li><time datetime="${d}">${fmtDate(d)}</time><p>${L(x)}</p></li>`).join('')}</ol>`) : '';
+  const faq = (p.faq||[]).length ? sec(L(['প্রশ্ন ও উত্তর','أسئلة وأجوبة','Questions']),
+    `<div class="faq">${p.faq.map(([q,a])=>`<details><summary>${L(q)}</summary><p>${L(a)}</p></details>`).join('')}</div>`) : '';
   return { title:tx(p.t), nav:'donate', h: A.ph(tx(p.t), tx(p.s), p.w, [['donate',t('donate')],[null,tx(p.t)]], p.pc) + `
-  <section class="band"><div class="wrap cols2" style="align-items:center">
-    <div><div style="font-family:var(--f-disp);font-size:clamp(40px,6vw,72px);color:var(--brand-ink);line-height:1">${num(pct)}%</div>
-      <div class="bar" style="height:14px;margin-block:18px"><i style="width:${pct}%"></i></div>
-      <p style="font-size:19px"><b>${t('raised',{x:projMoney(p.raised)})}</b> <span class="muted">${t('of_goal',{x:projMoney(p.goal)})}</span></p>
-      <div class="chips" style="margin-block-start:14px"><span class="chip">${t('donors',{n:p.donors})}</span><span class="chip">${t('ends',{x:fmtDate(p.ends)})}</span></div></div>
-    <div class="card" style="display:grid;gap:14px"><h3 style="margin:0">${t('give_proj')}</h3>
-      <p class="muted">${t('unit_gives',{x:projMoney(p.unit[0]),y:tx(p.unit[1])})}</p>
-      <a class="btn gold" href="#donate" id="pgive">${t('give_x',{x:projMoney(p.unit[0])})}</a>${A.sampleNote()}</div>
-  </div></section>`,
-  on(m){ m.querySelector('#pgive').addEventListener('click',()=>A.preset({proj:p.id})); } };
+  <section class="band pj-top"><div class="wrap">
+    <div class="pj-stats card">
+      <div class="pj-pct"><b>${num(pct)}%</b><span class="muted">${L(['লক্ষ্যের','من الهدف','of the goal'])}</span></div>
+      <div class="pj-prog"><div class="bar" style="height:12px"><i style="width:${pct}%"></i></div>
+        <p><b>${t('raised',{x:projMoney(p.raised)})}</b> <span class="muted">${t('of_goal',{x:projMoney(p.goal)})}</span></p></div>
+      <ul class="pj-nums">
+        <li><b>${projMoney(left)}</b><span>${L(['আর বাকি','المتبقي','Still needed'])}</span></li>
+        <li><b>${num(p.donors)}</b><span>${L(['জন দাতা','متبرعًا','donors'])}</span></li>
+        <li><b>${num(dl)}</b><span>${L(['দিন বাকি','يومًا متبقيًا','days left'])}</span></li>
+      </ul>
+    </div>
+  </div></section>
+  <section class="band" style="padding-block-start:0"><div class="wrap pj-grid">
+    <div class="pj-main">
+      ${sec(L(['প্রকল্প সম্পর্কে','عن المشروع','About this project']), about)}
+      ${impact.length ? sec(L(['আপনার দানে যা হয়','ماذا يصنع تبرعك','What your gift does']),
+        `<div class="pj-imp">${impact.map(([v,x])=>`<button type="button" class="pj-impc" data-amt="${v}"><b>${projMoney(v)}</b><span>${L(x)}</span></button>`).join('')}</div>`) : ''}
+      ${budget}${who}${ups}${faq}
+    </div>
+    <aside class="pj-side"><div class="card pj-give">
+      <h3>${t('give_proj')}</h3>
+      <div class="chips">${kinds.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>
+      <p class="muted small">${t('ends',{x:fmtDate(p.ends)})}</p>
+      ${impact.length?`<a class="btn gold block" href="#donate" data-amt="${impact[0][0]}">${t('give_x',{x:projMoney(impact[0][0])})}</a>`:''}
+      <a class="btn ghost block" href="#donate" data-amt="0">${L(['অন্য পরিমাণ দিন','تبرّع بمبلغ آخر','Give another amount'])}</a>
+      <a class="btn ghost block" href="${A.waLink(tx(['আসসালামু আলাইকুম, আমি এই প্রকল্প সম্পর্কে জানতে চাই: ','السلام عليكم، أودّ أن أسأل عن مشروع: ','Assalamu alaikum, I have a question about the project: '])+tx(p.t))}" target="_blank" rel="noopener">${I.wa}${L(['প্রশ্ন করুন','اسأل عنه','Ask about it'])}</a>
+      <p class="small muted pj-trust">${L(['প্রতিটি দানের হিসাব রাখা হয় আর রসিদ ইমেইলে পাঠানো হয়।','نحفظ سجلّ كل تبرع ونرسل الإيصال بالبريد.','Every gift is recorded and a receipt is sent by email.'])}</p>
+      ${A.sampleNote()}
+    </div></aside>
+  </div></section>
+  ${others.length?`<section class="band paper"><div class="wrap"><h2 class="pj-oh">${L(['অন্যান্য প্রকল্প','مشاريع أخرى','Other projects'])}</h2>
+    <div class="progs" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${others.map(PROJ_CARD).join('')}</div></div></section>`:''}`,
+  on(m){
+    const go = v => { A.preset({proj:p.id, amt:+v||0}); };
+    m.querySelectorAll('[data-amt]').forEach(el=>el.addEventListener('click',()=>{ go(el.dataset.amt); if(el.tagName==='BUTTON') location.hash='#donate'; }));
+  } };
 };
 
 /* ---- Teacher profile page: #teacher-<id> ---- */

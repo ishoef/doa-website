@@ -14,7 +14,7 @@ const DEF = {                                           /* filled in for a brand
   TEACHERS:{ pc:'#153151', ini:'', name:['','',''], role:['','',''], bio:['','',''], langs:['','',''], rate:0, teach:'courses' },
   KIDS:{ kc:'#FFD66B', ic:'book', age:[4,8], f:'live', les:0, bdt:0, usd:0, tch:'', t:['','',''], s:['','',''], u:[] },
   BOOKS:{ cat:'arabic', bc:'#153151', bk:'#D4AF5A', fmt:'ebook', ebdt:0, eusd:0, pages:0, ar:'كتاب', t:['','',''], sub:['','',''], d:['','',''] },
-  PROJECTS:{ pc:'#1F4470', w:'خير', goal:0, raised:0, donors:0, t:['','',''], s:['','',''] },
+  PROJECTS:{ pc:'#1F4470', w:'خير', goal:0, raised:0, donors:0, t:['','',''], s:['','',''], about:[], impact:[], budget:[], who:[], updates:[], faq:[] },
   REVIEWS:{ c:'', stars:5, ini:'', pc:'#94815F', name:['','',''], from:['','',''], txt:['','',''] },
   BOOK_CATS:{}
 };
