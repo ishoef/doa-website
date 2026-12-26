@@ -323,5 +323,5 @@ P.live = () => {
   }};
 };
 
-P.notfound = () => ({ h: A.ph(t('notfound'), '', '؟') + `<section class="band"><div class="wrap"><a class="btn" href="#home">${t('home')}</a></div></section>` });
+P.notfound = () => ({ h: A.ph(t('notfound'), '', A.lang()==='ar'?'؟':'?') + `<section class="band"><div class="wrap"><a class="btn" href="#home">${t('home')}</a></div></section>` });
 })();

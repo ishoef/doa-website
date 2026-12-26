@@ -327,7 +327,7 @@ P.about = () => ({ title:t('about'), h: A.ph(t('about'), t('ab_lead'), 'الدر
       <div class="ab-cta-l"><a href="#teachers">${t('teachers')}</a><a href="#faq">${t('faq')}</a><a href="#contact">${t('contact')}</a></div>
     </div></div></div></section>` });
 
-P.faq = () => ({ title:t('faq'), h: A.ph(t('faq'), '', '؟', [[null,t('faq')]]) + `
+P.faq = () => ({ title:t('faq'), h: A.ph(t('faq'), '', A.lang()==='ar'?'؟':'?', [[null,t('faq')]]) + `
   <section class="band"><div class="wrap faq" style="max-width:860px">${[1,2,3,4,5,6].map(i=>`<details ${i===1?'open':''}><summary>${t('q'+i)}</summary><p>${t('a'+i)}</p></details>`).join('')}
     <p style="margin-block-start:24px"><a class="btn" href="#contact">${t('contact')}</a></p></div></section>` });
 
